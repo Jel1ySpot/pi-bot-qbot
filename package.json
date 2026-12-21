@@ -1,0 +1,23 @@
+{
+  "name": "pi-bot-qbot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "dev": "bun --no-env-file dev.mjs",
+    "check": "tsc --noEmit",
+    "build": "bun run check && bun --no-env-file --bun vite build",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@tencent-connect/qqbot-nodejs": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "chokidar": "^6.0.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}
