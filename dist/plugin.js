@@ -1,0 +1,6208 @@
+// src/index.ts
+var e = {
+	setup: (e) => t().setup(e),
+	mount: (e, t, n) => {
+		let r = document.createElement("section");
+		r.style.cssText = "display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:14px;border:1px solid var(--line);border-radius:12px;margin:10px 0 16px;background:var(--soft)";
+		let i = document.createElement("img");
+		i.width = i.height = 172, i.style.cssText = "border-radius:8px;max-width:100%;height:auto", i.alt = "用手机 QQ 扫码绑定机器人", i.hidden = !0;
+		let a = document.createElement("div");
+		a.style.cssText = "flex:1 1 155px;min-width:0";
+		let o = document.createElement("strong");
+		o.textContent = "QQ 扫码登录";
+		let s = document.createElement("p");
+		s.style.cssText = "font-size:13px;line-height:1.65;margin:6px 0 10px;overflow-wrap:anywhere", s.setAttribute("role", "status");
+		let c = document.createElement("button");
+		c.type = "button", c.className = "primary", c.textContent = "扫码登录";
+		let l = document.createElement("button");
+		l.type = "button", l.textContent = "取消", l.hidden = !0, a.append(o, s, c, l), r.append(i, a), e.append(r);
+		let u = !1, d = 0, f, p, m = 0;
+		function h() {
+			i.hidden = !0, i.removeAttribute("src"), l.hidden = !0;
+		}
+		function g() {
+			clearTimeout(p), d++, f && n.call("cancel-login", { id: f }).catch(() => {}), f = void 0, h();
+		}
+		function _(e) {
+			h(), f = void 0, s.textContent = e ? "已绑定 AppID " + e + "。可在消息中心查看在线状态。" : "可扫码绑定，也可手动填写下方凭据。", c.textContent = e ? "重新扫码" : "扫码登录", c.disabled = !1;
+		}
+		async function v(e, t = !1) {
+			if (!(u || e !== d)) {
+				try {
+					let r = await n.call(t ? "login" : "login-status");
+					if (u || e !== d) {
+						t && r.id && r.id !== f && n.call("cancel-login", { id: r.id }).catch(() => {});
+						return;
+					}
+					if (m = 0, !r.id) {
+						_(r.appId);
+						return;
+					}
+					if (f = r.id, c.disabled = r.phase === "saving", c.textContent = "刷新二维码", l.hidden = c.disabled, r.phase === "failed") {
+						h(), s.textContent = r.error || "扫码未完成，请重试";
+						return;
+					}
+					r.image ? (i.getAttribute("src") !== r.image && (i.src = r.image), i.hidden = !1) : i.hidden = !0, s.textContent = r.phase === "saving" ? "已授权，正在保存…" : r.image ? "打开手机 QQ 扫一扫，选择机器人并确认。授权后自动保存凭据，二维码过期会自动更新。" : "正在获取二维码…";
+				} catch {
+					if (u || e !== d) return;
+					if (++m >= 5 || t) {
+						h(), c.disabled = !1, c.textContent = "重新获取", s.textContent = "连接暂时不可用，请重新打开设置或重试。";
+						return;
+					}
+				}
+				p = setTimeout(() => v(e), 1100);
+			}
+		}
+		async function y() {
+			let e = f;
+			f = void 0;
+			let t = ++d;
+			clearTimeout(p), h(), c.disabled = !0, s.textContent = "正在获取二维码…", e && await n.call("cancel-login", { id: e }).catch(() => {}), await v(t, !0);
+		}
+		let b = String(n.settings?.get("appId") || "");
+		return c.onclick = () => void y(), l.onclick = () => {
+			g(), _(b);
+		}, c.disabled = !0, s.textContent = "正在检查绑定状态…", n.call("login-status").then((e) => {
+			u || d || ((b = e.appId) && !e.id ? _(b) : y());
+		}).catch(() => {
+			u || _(b);
+		}), () => {
+			u = !0, g();
+		};
+	}
+};
+export { e as default };
+function t() {
+	let e = import.meta.require, t = { exports: {} };
+	t.exports;
+	var n = Object.create, { getPrototypeOf: r, defineProperty: i, getOwnPropertyNames: a, getOwnPropertyDescriptor: o } = Object, s = Object.prototype.hasOwnProperty;
+	function c(e) {
+		return this[e];
+	}
+	var l, u, d = (e, t, o) => {
+		var d = typeof e == "object" && !!e;
+		if (d) {
+			var f = t ? l ??= /* @__PURE__ */ new WeakMap() : u ??= /* @__PURE__ */ new WeakMap(), p = f.get(e);
+			if (p) return p;
+		}
+		o = e == null ? {} : n(r(e));
+		let m = t || !e || !e.__esModule || !s.call(e, "default") ? i(o, "default", {
+			value: e,
+			enumerable: !0
+		}) : o;
+		if (e && typeof e == "object" || typeof e == "function") for (let t of a(e)) s.call(m, t) || i(m, t, {
+			get: c.bind(e, t),
+			enumerable: !0
+		});
+		return d && f.set(e, m), m;
+	}, f = (e) => {
+		var t = (p ??= /* @__PURE__ */ new WeakMap()).get(e), n;
+		if (t) return t;
+		if (t = i({}, "__esModule", { value: !0 }), e && typeof e == "object" || typeof e == "function") for (var r of a(e)) s.call(t, r) || i(t, r, {
+			get: c.bind(e, r),
+			enumerable: !(n = o(e, r)) || n.enumerable
+		});
+		return p.set(e, t), t;
+	}, p, m = (e, t) => () => (t || e((t = { exports: {} }).exports, t), t.exports), h = (e, t) => {
+		for (var n in t) i(e, n, {
+			get: t[n],
+			enumerable: !0,
+			configurable: !0
+		});
+	}, g = m(function(e, t) {
+		t.exports = {
+			MODE_NUMBER: 1,
+			MODE_ALPHA_NUM: 2,
+			MODE_8BIT_BYTE: 4,
+			MODE_KANJI: 8
+		};
+	}), _ = m(function(e, t) {
+		var n = g();
+		function r(e) {
+			this.mode = n.MODE_8BIT_BYTE, this.data = e;
+		}
+		r.prototype = {
+			getLength: function() {
+				return this.data.length;
+			},
+			write: function(e) {
+				for (var t = 0; t < this.data.length; t++) e.put(this.data.charCodeAt(t), 8);
+			}
+		}, t.exports = r;
+	}), v = m(function(e, t) {
+		var n = {
+			glog: function(e) {
+				if (e < 1) throw Error("glog(" + e + ")");
+				return n.LOG_TABLE[e];
+			},
+			gexp: function(e) {
+				for (; e < 0;) e += 255;
+				for (; e >= 256;) e -= 255;
+				return n.EXP_TABLE[e];
+			},
+			EXP_TABLE: Array(256),
+			LOG_TABLE: Array(256)
+		};
+		for (r = 0; r < 8; r++) n.EXP_TABLE[r] = 1 << r;
+		for (var r = 8; r < 256; r++) n.EXP_TABLE[r] = n.EXP_TABLE[r - 4] ^ n.EXP_TABLE[r - 5] ^ n.EXP_TABLE[r - 6] ^ n.EXP_TABLE[r - 8];
+		for (var r = 0; r < 255; r++) n.LOG_TABLE[n.EXP_TABLE[r]] = r;
+		var r;
+		t.exports = n;
+	}), y = m(function(e, t) {
+		var n = v();
+		function r(e, t) {
+			if (e.length === void 0) throw Error(e.length + "/" + t);
+			for (var n = 0; n < e.length && e[n] === 0;) n++;
+			this.num = Array(e.length - n + t);
+			for (var r = 0; r < e.length - n; r++) this.num[r] = e[r + n];
+		}
+		r.prototype = {
+			get: function(e) {
+				return this.num[e];
+			},
+			getLength: function() {
+				return this.num.length;
+			},
+			multiply: function(e) {
+				for (var t = Array(this.getLength() + e.getLength() - 1), i = 0; i < this.getLength(); i++) for (var a = 0; a < e.getLength(); a++) t[i + a] ^= n.gexp(n.glog(this.get(i)) + n.glog(e.get(a)));
+				return new r(t, 0);
+			},
+			mod: function(e) {
+				if (this.getLength() - e.getLength() < 0) return this;
+				for (var t = n.glog(this.get(0)) - n.glog(e.get(0)), i = Array(this.getLength()), a = 0; a < this.getLength(); a++) i[a] = this.get(a);
+				for (var o = 0; o < e.getLength(); o++) i[o] ^= n.gexp(n.glog(e.get(o)) + t);
+				return new r(i, 0).mod(e);
+			}
+		}, t.exports = r;
+	}), b = m(function(e, t) {
+		t.exports = {
+			PATTERN000: 0,
+			PATTERN001: 1,
+			PATTERN010: 2,
+			PATTERN011: 3,
+			PATTERN100: 4,
+			PATTERN101: 5,
+			PATTERN110: 6,
+			PATTERN111: 7
+		};
+	}), x = m(function(e, t) {
+		var n = g(), r = y(), i = v(), a = b(), o = {
+			PATTERN_POSITION_TABLE: [
+				[],
+				[6, 18],
+				[6, 22],
+				[6, 26],
+				[6, 30],
+				[6, 34],
+				[
+					6,
+					22,
+					38
+				],
+				[
+					6,
+					24,
+					42
+				],
+				[
+					6,
+					26,
+					46
+				],
+				[
+					6,
+					28,
+					50
+				],
+				[
+					6,
+					30,
+					54
+				],
+				[
+					6,
+					32,
+					58
+				],
+				[
+					6,
+					34,
+					62
+				],
+				[
+					6,
+					26,
+					46,
+					66
+				],
+				[
+					6,
+					26,
+					48,
+					70
+				],
+				[
+					6,
+					26,
+					50,
+					74
+				],
+				[
+					6,
+					30,
+					54,
+					78
+				],
+				[
+					6,
+					30,
+					56,
+					82
+				],
+				[
+					6,
+					30,
+					58,
+					86
+				],
+				[
+					6,
+					34,
+					62,
+					90
+				],
+				[
+					6,
+					28,
+					50,
+					72,
+					94
+				],
+				[
+					6,
+					26,
+					50,
+					74,
+					98
+				],
+				[
+					6,
+					30,
+					54,
+					78,
+					102
+				],
+				[
+					6,
+					28,
+					54,
+					80,
+					106
+				],
+				[
+					6,
+					32,
+					58,
+					84,
+					110
+				],
+				[
+					6,
+					30,
+					58,
+					86,
+					114
+				],
+				[
+					6,
+					34,
+					62,
+					90,
+					118
+				],
+				[
+					6,
+					26,
+					50,
+					74,
+					98,
+					122
+				],
+				[
+					6,
+					30,
+					54,
+					78,
+					102,
+					126
+				],
+				[
+					6,
+					26,
+					52,
+					78,
+					104,
+					130
+				],
+				[
+					6,
+					30,
+					56,
+					82,
+					108,
+					134
+				],
+				[
+					6,
+					34,
+					60,
+					86,
+					112,
+					138
+				],
+				[
+					6,
+					30,
+					58,
+					86,
+					114,
+					142
+				],
+				[
+					6,
+					34,
+					62,
+					90,
+					118,
+					146
+				],
+				[
+					6,
+					30,
+					54,
+					78,
+					102,
+					126,
+					150
+				],
+				[
+					6,
+					24,
+					50,
+					76,
+					102,
+					128,
+					154
+				],
+				[
+					6,
+					28,
+					54,
+					80,
+					106,
+					132,
+					158
+				],
+				[
+					6,
+					32,
+					58,
+					84,
+					110,
+					136,
+					162
+				],
+				[
+					6,
+					26,
+					54,
+					82,
+					110,
+					138,
+					166
+				],
+				[
+					6,
+					30,
+					58,
+					86,
+					114,
+					142,
+					170
+				]
+			],
+			G15: 1335,
+			G18: 7973,
+			G15_MASK: 21522,
+			getBCHTypeInfo: function(e) {
+				for (var t = e << 10; o.getBCHDigit(t) - o.getBCHDigit(o.G15) >= 0;) t ^= o.G15 << o.getBCHDigit(t) - o.getBCHDigit(o.G15);
+				return (e << 10 | t) ^ o.G15_MASK;
+			},
+			getBCHTypeNumber: function(e) {
+				for (var t = e << 12; o.getBCHDigit(t) - o.getBCHDigit(o.G18) >= 0;) t ^= o.G18 << o.getBCHDigit(t) - o.getBCHDigit(o.G18);
+				return e << 12 | t;
+			},
+			getBCHDigit: function(e) {
+				for (var t = 0; e !== 0;) t++, e >>>= 1;
+				return t;
+			},
+			getPatternPosition: function(e) {
+				return o.PATTERN_POSITION_TABLE[e - 1];
+			},
+			getMask: function(e, t, n) {
+				switch (e) {
+					case a.PATTERN000: return (t + n) % 2 == 0;
+					case a.PATTERN001: return t % 2 == 0;
+					case a.PATTERN010: return n % 3 == 0;
+					case a.PATTERN011: return (t + n) % 3 == 0;
+					case a.PATTERN100: return (Math.floor(t / 2) + Math.floor(n / 3)) % 2 == 0;
+					case a.PATTERN101: return t * n % 2 + t * n % 3 == 0;
+					case a.PATTERN110: return (t * n % 2 + t * n % 3) % 2 == 0;
+					case a.PATTERN111: return (t * n % 3 + (t + n) % 2) % 2 == 0;
+					default: throw Error("bad maskPattern:" + e);
+				}
+			},
+			getErrorCorrectPolynomial: function(e) {
+				for (var t = new r([1], 0), n = 0; n < e; n++) t = t.multiply(new r([1, i.gexp(n)], 0));
+				return t;
+			},
+			getLengthInBits: function(e, t) {
+				if (1 <= t && t < 10) switch (e) {
+					case n.MODE_NUMBER: return 10;
+					case n.MODE_ALPHA_NUM: return 9;
+					case n.MODE_8BIT_BYTE:
+					case n.MODE_KANJI: return 8;
+					default: throw Error("mode:" + e);
+				}
+				else if (t < 27) switch (e) {
+					case n.MODE_NUMBER: return 12;
+					case n.MODE_ALPHA_NUM: return 11;
+					case n.MODE_8BIT_BYTE: return 16;
+					case n.MODE_KANJI: return 10;
+					default: throw Error("mode:" + e);
+				}
+				else if (t < 41) switch (e) {
+					case n.MODE_NUMBER: return 14;
+					case n.MODE_ALPHA_NUM: return 13;
+					case n.MODE_8BIT_BYTE: return 16;
+					case n.MODE_KANJI: return 12;
+					default: throw Error("mode:" + e);
+				}
+				else throw Error("type:" + t);
+			},
+			getLostPoint: function(e) {
+				var t = e.getModuleCount(), n = 0, r = 0, i = 0;
+				for (r = 0; r < t; r++) for (i = 0; i < t; i++) {
+					for (var a = 0, o = e.isDark(r, i), s = -1; s <= 1; s++) if (!(r + s < 0 || t <= r + s)) for (var c = -1; c <= 1; c++) i + c < 0 || t <= i + c || (s !== 0 || c !== 0) && o === e.isDark(r + s, i + c) && a++;
+					a > 5 && (n += 3 + a - 5);
+				}
+				for (r = 0; r < t - 1; r++) for (i = 0; i < t - 1; i++) {
+					var l = 0;
+					e.isDark(r, i) && l++, e.isDark(r + 1, i) && l++, e.isDark(r, i + 1) && l++, e.isDark(r + 1, i + 1) && l++, (l === 0 || l === 4) && (n += 3);
+				}
+				for (r = 0; r < t; r++) for (i = 0; i < t - 6; i++) e.isDark(r, i) && !e.isDark(r, i + 1) && e.isDark(r, i + 2) && e.isDark(r, i + 3) && e.isDark(r, i + 4) && !e.isDark(r, i + 5) && e.isDark(r, i + 6) && (n += 40);
+				for (i = 0; i < t; i++) for (r = 0; r < t - 6; r++) e.isDark(r, i) && !e.isDark(r + 1, i) && e.isDark(r + 2, i) && e.isDark(r + 3, i) && e.isDark(r + 4, i) && !e.isDark(r + 5, i) && e.isDark(r + 6, i) && (n += 40);
+				var u = 0;
+				for (i = 0; i < t; i++) for (r = 0; r < t; r++) e.isDark(r, i) && u++;
+				var d = Math.abs(100 * u / t / t - 50) / 5;
+				return n += d * 10;
+			}
+		};
+		t.exports = o;
+	}), S = m(function(e, t) {
+		t.exports = {
+			L: 1,
+			M: 0,
+			Q: 3,
+			H: 2
+		};
+	}), C = m(function(e, t) {
+		var n = S();
+		function r(e, t) {
+			this.totalCount = e, this.dataCount = t;
+		}
+		r.RS_BLOCK_TABLE = [
+			[
+				1,
+				26,
+				19
+			],
+			[
+				1,
+				26,
+				16
+			],
+			[
+				1,
+				26,
+				13
+			],
+			[
+				1,
+				26,
+				9
+			],
+			[
+				1,
+				44,
+				34
+			],
+			[
+				1,
+				44,
+				28
+			],
+			[
+				1,
+				44,
+				22
+			],
+			[
+				1,
+				44,
+				16
+			],
+			[
+				1,
+				70,
+				55
+			],
+			[
+				1,
+				70,
+				44
+			],
+			[
+				2,
+				35,
+				17
+			],
+			[
+				2,
+				35,
+				13
+			],
+			[
+				1,
+				100,
+				80
+			],
+			[
+				2,
+				50,
+				32
+			],
+			[
+				2,
+				50,
+				24
+			],
+			[
+				4,
+				25,
+				9
+			],
+			[
+				1,
+				134,
+				108
+			],
+			[
+				2,
+				67,
+				43
+			],
+			[
+				2,
+				33,
+				15,
+				2,
+				34,
+				16
+			],
+			[
+				2,
+				33,
+				11,
+				2,
+				34,
+				12
+			],
+			[
+				2,
+				86,
+				68
+			],
+			[
+				4,
+				43,
+				27
+			],
+			[
+				4,
+				43,
+				19
+			],
+			[
+				4,
+				43,
+				15
+			],
+			[
+				2,
+				98,
+				78
+			],
+			[
+				4,
+				49,
+				31
+			],
+			[
+				2,
+				32,
+				14,
+				4,
+				33,
+				15
+			],
+			[
+				4,
+				39,
+				13,
+				1,
+				40,
+				14
+			],
+			[
+				2,
+				121,
+				97
+			],
+			[
+				2,
+				60,
+				38,
+				2,
+				61,
+				39
+			],
+			[
+				4,
+				40,
+				18,
+				2,
+				41,
+				19
+			],
+			[
+				4,
+				40,
+				14,
+				2,
+				41,
+				15
+			],
+			[
+				2,
+				146,
+				116
+			],
+			[
+				3,
+				58,
+				36,
+				2,
+				59,
+				37
+			],
+			[
+				4,
+				36,
+				16,
+				4,
+				37,
+				17
+			],
+			[
+				4,
+				36,
+				12,
+				4,
+				37,
+				13
+			],
+			[
+				2,
+				86,
+				68,
+				2,
+				87,
+				69
+			],
+			[
+				4,
+				69,
+				43,
+				1,
+				70,
+				44
+			],
+			[
+				6,
+				43,
+				19,
+				2,
+				44,
+				20
+			],
+			[
+				6,
+				43,
+				15,
+				2,
+				44,
+				16
+			],
+			[
+				4,
+				101,
+				81
+			],
+			[
+				1,
+				80,
+				50,
+				4,
+				81,
+				51
+			],
+			[
+				4,
+				50,
+				22,
+				4,
+				51,
+				23
+			],
+			[
+				3,
+				36,
+				12,
+				8,
+				37,
+				13
+			],
+			[
+				2,
+				116,
+				92,
+				2,
+				117,
+				93
+			],
+			[
+				6,
+				58,
+				36,
+				2,
+				59,
+				37
+			],
+			[
+				4,
+				46,
+				20,
+				6,
+				47,
+				21
+			],
+			[
+				7,
+				42,
+				14,
+				4,
+				43,
+				15
+			],
+			[
+				4,
+				133,
+				107
+			],
+			[
+				8,
+				59,
+				37,
+				1,
+				60,
+				38
+			],
+			[
+				8,
+				44,
+				20,
+				4,
+				45,
+				21
+			],
+			[
+				12,
+				33,
+				11,
+				4,
+				34,
+				12
+			],
+			[
+				3,
+				145,
+				115,
+				1,
+				146,
+				116
+			],
+			[
+				4,
+				64,
+				40,
+				5,
+				65,
+				41
+			],
+			[
+				11,
+				36,
+				16,
+				5,
+				37,
+				17
+			],
+			[
+				11,
+				36,
+				12,
+				5,
+				37,
+				13
+			],
+			[
+				5,
+				109,
+				87,
+				1,
+				110,
+				88
+			],
+			[
+				5,
+				65,
+				41,
+				5,
+				66,
+				42
+			],
+			[
+				5,
+				54,
+				24,
+				7,
+				55,
+				25
+			],
+			[
+				11,
+				36,
+				12
+			],
+			[
+				5,
+				122,
+				98,
+				1,
+				123,
+				99
+			],
+			[
+				7,
+				73,
+				45,
+				3,
+				74,
+				46
+			],
+			[
+				15,
+				43,
+				19,
+				2,
+				44,
+				20
+			],
+			[
+				3,
+				45,
+				15,
+				13,
+				46,
+				16
+			],
+			[
+				1,
+				135,
+				107,
+				5,
+				136,
+				108
+			],
+			[
+				10,
+				74,
+				46,
+				1,
+				75,
+				47
+			],
+			[
+				1,
+				50,
+				22,
+				15,
+				51,
+				23
+			],
+			[
+				2,
+				42,
+				14,
+				17,
+				43,
+				15
+			],
+			[
+				5,
+				150,
+				120,
+				1,
+				151,
+				121
+			],
+			[
+				9,
+				69,
+				43,
+				4,
+				70,
+				44
+			],
+			[
+				17,
+				50,
+				22,
+				1,
+				51,
+				23
+			],
+			[
+				2,
+				42,
+				14,
+				19,
+				43,
+				15
+			],
+			[
+				3,
+				141,
+				113,
+				4,
+				142,
+				114
+			],
+			[
+				3,
+				70,
+				44,
+				11,
+				71,
+				45
+			],
+			[
+				17,
+				47,
+				21,
+				4,
+				48,
+				22
+			],
+			[
+				9,
+				39,
+				13,
+				16,
+				40,
+				14
+			],
+			[
+				3,
+				135,
+				107,
+				5,
+				136,
+				108
+			],
+			[
+				3,
+				67,
+				41,
+				13,
+				68,
+				42
+			],
+			[
+				15,
+				54,
+				24,
+				5,
+				55,
+				25
+			],
+			[
+				15,
+				43,
+				15,
+				10,
+				44,
+				16
+			],
+			[
+				4,
+				144,
+				116,
+				4,
+				145,
+				117
+			],
+			[
+				17,
+				68,
+				42
+			],
+			[
+				17,
+				50,
+				22,
+				6,
+				51,
+				23
+			],
+			[
+				19,
+				46,
+				16,
+				6,
+				47,
+				17
+			],
+			[
+				2,
+				139,
+				111,
+				7,
+				140,
+				112
+			],
+			[
+				17,
+				74,
+				46
+			],
+			[
+				7,
+				54,
+				24,
+				16,
+				55,
+				25
+			],
+			[
+				34,
+				37,
+				13
+			],
+			[
+				4,
+				151,
+				121,
+				5,
+				152,
+				122
+			],
+			[
+				4,
+				75,
+				47,
+				14,
+				76,
+				48
+			],
+			[
+				11,
+				54,
+				24,
+				14,
+				55,
+				25
+			],
+			[
+				16,
+				45,
+				15,
+				14,
+				46,
+				16
+			],
+			[
+				6,
+				147,
+				117,
+				4,
+				148,
+				118
+			],
+			[
+				6,
+				73,
+				45,
+				14,
+				74,
+				46
+			],
+			[
+				11,
+				54,
+				24,
+				16,
+				55,
+				25
+			],
+			[
+				30,
+				46,
+				16,
+				2,
+				47,
+				17
+			],
+			[
+				8,
+				132,
+				106,
+				4,
+				133,
+				107
+			],
+			[
+				8,
+				75,
+				47,
+				13,
+				76,
+				48
+			],
+			[
+				7,
+				54,
+				24,
+				22,
+				55,
+				25
+			],
+			[
+				22,
+				45,
+				15,
+				13,
+				46,
+				16
+			],
+			[
+				10,
+				142,
+				114,
+				2,
+				143,
+				115
+			],
+			[
+				19,
+				74,
+				46,
+				4,
+				75,
+				47
+			],
+			[
+				28,
+				50,
+				22,
+				6,
+				51,
+				23
+			],
+			[
+				33,
+				46,
+				16,
+				4,
+				47,
+				17
+			],
+			[
+				8,
+				152,
+				122,
+				4,
+				153,
+				123
+			],
+			[
+				22,
+				73,
+				45,
+				3,
+				74,
+				46
+			],
+			[
+				8,
+				53,
+				23,
+				26,
+				54,
+				24
+			],
+			[
+				12,
+				45,
+				15,
+				28,
+				46,
+				16
+			],
+			[
+				3,
+				147,
+				117,
+				10,
+				148,
+				118
+			],
+			[
+				3,
+				73,
+				45,
+				23,
+				74,
+				46
+			],
+			[
+				4,
+				54,
+				24,
+				31,
+				55,
+				25
+			],
+			[
+				11,
+				45,
+				15,
+				31,
+				46,
+				16
+			],
+			[
+				7,
+				146,
+				116,
+				7,
+				147,
+				117
+			],
+			[
+				21,
+				73,
+				45,
+				7,
+				74,
+				46
+			],
+			[
+				1,
+				53,
+				23,
+				37,
+				54,
+				24
+			],
+			[
+				19,
+				45,
+				15,
+				26,
+				46,
+				16
+			],
+			[
+				5,
+				145,
+				115,
+				10,
+				146,
+				116
+			],
+			[
+				19,
+				75,
+				47,
+				10,
+				76,
+				48
+			],
+			[
+				15,
+				54,
+				24,
+				25,
+				55,
+				25
+			],
+			[
+				23,
+				45,
+				15,
+				25,
+				46,
+				16
+			],
+			[
+				13,
+				145,
+				115,
+				3,
+				146,
+				116
+			],
+			[
+				2,
+				74,
+				46,
+				29,
+				75,
+				47
+			],
+			[
+				42,
+				54,
+				24,
+				1,
+				55,
+				25
+			],
+			[
+				23,
+				45,
+				15,
+				28,
+				46,
+				16
+			],
+			[
+				17,
+				145,
+				115
+			],
+			[
+				10,
+				74,
+				46,
+				23,
+				75,
+				47
+			],
+			[
+				10,
+				54,
+				24,
+				35,
+				55,
+				25
+			],
+			[
+				19,
+				45,
+				15,
+				35,
+				46,
+				16
+			],
+			[
+				17,
+				145,
+				115,
+				1,
+				146,
+				116
+			],
+			[
+				14,
+				74,
+				46,
+				21,
+				75,
+				47
+			],
+			[
+				29,
+				54,
+				24,
+				19,
+				55,
+				25
+			],
+			[
+				11,
+				45,
+				15,
+				46,
+				46,
+				16
+			],
+			[
+				13,
+				145,
+				115,
+				6,
+				146,
+				116
+			],
+			[
+				14,
+				74,
+				46,
+				23,
+				75,
+				47
+			],
+			[
+				44,
+				54,
+				24,
+				7,
+				55,
+				25
+			],
+			[
+				59,
+				46,
+				16,
+				1,
+				47,
+				17
+			],
+			[
+				12,
+				151,
+				121,
+				7,
+				152,
+				122
+			],
+			[
+				12,
+				75,
+				47,
+				26,
+				76,
+				48
+			],
+			[
+				39,
+				54,
+				24,
+				14,
+				55,
+				25
+			],
+			[
+				22,
+				45,
+				15,
+				41,
+				46,
+				16
+			],
+			[
+				6,
+				151,
+				121,
+				14,
+				152,
+				122
+			],
+			[
+				6,
+				75,
+				47,
+				34,
+				76,
+				48
+			],
+			[
+				46,
+				54,
+				24,
+				10,
+				55,
+				25
+			],
+			[
+				2,
+				45,
+				15,
+				64,
+				46,
+				16
+			],
+			[
+				17,
+				152,
+				122,
+				4,
+				153,
+				123
+			],
+			[
+				29,
+				74,
+				46,
+				14,
+				75,
+				47
+			],
+			[
+				49,
+				54,
+				24,
+				10,
+				55,
+				25
+			],
+			[
+				24,
+				45,
+				15,
+				46,
+				46,
+				16
+			],
+			[
+				4,
+				152,
+				122,
+				18,
+				153,
+				123
+			],
+			[
+				13,
+				74,
+				46,
+				32,
+				75,
+				47
+			],
+			[
+				48,
+				54,
+				24,
+				14,
+				55,
+				25
+			],
+			[
+				42,
+				45,
+				15,
+				32,
+				46,
+				16
+			],
+			[
+				20,
+				147,
+				117,
+				4,
+				148,
+				118
+			],
+			[
+				40,
+				75,
+				47,
+				7,
+				76,
+				48
+			],
+			[
+				43,
+				54,
+				24,
+				22,
+				55,
+				25
+			],
+			[
+				10,
+				45,
+				15,
+				67,
+				46,
+				16
+			],
+			[
+				19,
+				148,
+				118,
+				6,
+				149,
+				119
+			],
+			[
+				18,
+				75,
+				47,
+				31,
+				76,
+				48
+			],
+			[
+				34,
+				54,
+				24,
+				34,
+				55,
+				25
+			],
+			[
+				20,
+				45,
+				15,
+				61,
+				46,
+				16
+			]
+		], r.getRSBlocks = function(e, t) {
+			var n = r.getRsBlockTable(e, t);
+			if (n === void 0) throw Error("bad rs block @ typeNumber:" + e + "/errorCorrectLevel:" + t);
+			for (var i = n.length / 3, a = [], o = 0; o < i; o++) for (var s = n[o * 3 + 0], c = n[o * 3 + 1], l = n[o * 3 + 2], u = 0; u < s; u++) a.push(new r(c, l));
+			return a;
+		}, r.getRsBlockTable = function(e, t) {
+			switch (t) {
+				case n.L: return r.RS_BLOCK_TABLE[(e - 1) * 4 + 0];
+				case n.M: return r.RS_BLOCK_TABLE[(e - 1) * 4 + 1];
+				case n.Q: return r.RS_BLOCK_TABLE[(e - 1) * 4 + 2];
+				case n.H: return r.RS_BLOCK_TABLE[(e - 1) * 4 + 3];
+			}
+		}, t.exports = r;
+	}), w = m(function(e, t) {
+		function n() {
+			this.buffer = [], this.length = 0;
+		}
+		n.prototype = {
+			get: function(e) {
+				var t = Math.floor(e / 8);
+				return (this.buffer[t] >>> 7 - e % 8 & 1) == 1;
+			},
+			put: function(e, t) {
+				for (var n = 0; n < t; n++) this.putBit((e >>> t - n - 1 & 1) == 1);
+			},
+			getLengthInBits: function() {
+				return this.length;
+			},
+			putBit: function(e) {
+				var t = Math.floor(this.length / 8);
+				this.buffer.length <= t && this.buffer.push(0), e && (this.buffer[t] |= 128 >>> this.length % 8), this.length++;
+			}
+		}, t.exports = n;
+	}), ee = m(function(e, t) {
+		var n = _(), r = x(), i = y(), a = C(), o = w();
+		function s(e, t) {
+			this.typeNumber = e, this.errorCorrectLevel = t, this.modules = null, this.moduleCount = 0, this.dataCache = null, this.dataList = [];
+		}
+		s.prototype = {
+			addData: function(e) {
+				var t = new n(e);
+				this.dataList.push(t), this.dataCache = null;
+			},
+			isDark: function(e, t) {
+				if (e < 0 || this.moduleCount <= e || t < 0 || this.moduleCount <= t) throw Error(e + "," + t);
+				return this.modules[e][t];
+			},
+			getModuleCount: function() {
+				return this.moduleCount;
+			},
+			make: function() {
+				if (this.typeNumber < 1) {
+					var e = 1;
+					for (e = 1; e < 40; e++) {
+						for (var t = a.getRSBlocks(e, this.errorCorrectLevel), n = new o(), i = 0, s = 0; s < t.length; s++) i += t[s].dataCount;
+						for (var c = 0; c < this.dataList.length; c++) {
+							var l = this.dataList[c];
+							n.put(l.mode, 4), n.put(l.getLength(), r.getLengthInBits(l.mode, e)), l.write(n);
+						}
+						if (n.getLengthInBits() <= i * 8) break;
+					}
+					this.typeNumber = e;
+				}
+				this.makeImpl(!1, this.getBestMaskPattern());
+			},
+			makeImpl: function(e, t) {
+				this.moduleCount = this.typeNumber * 4 + 17, this.modules = Array(this.moduleCount);
+				for (var n = 0; n < this.moduleCount; n++) {
+					this.modules[n] = Array(this.moduleCount);
+					for (var r = 0; r < this.moduleCount; r++) this.modules[n][r] = null;
+				}
+				this.setupPositionProbePattern(0, 0), this.setupPositionProbePattern(this.moduleCount - 7, 0), this.setupPositionProbePattern(0, this.moduleCount - 7), this.setupPositionAdjustPattern(), this.setupTimingPattern(), this.setupTypeInfo(e, t), this.typeNumber >= 7 && this.setupTypeNumber(e), this.dataCache === null && (this.dataCache = s.createData(this.typeNumber, this.errorCorrectLevel, this.dataList)), this.mapData(this.dataCache, t);
+			},
+			setupPositionProbePattern: function(e, t) {
+				for (var n = -1; n <= 7; n++) if (!(e + n <= -1 || this.moduleCount <= e + n)) for (var r = -1; r <= 7; r++) t + r <= -1 || this.moduleCount <= t + r || (0 <= n && n <= 6 && (r === 0 || r === 6) || 0 <= r && r <= 6 && (n === 0 || n === 6) || 2 <= n && n <= 4 && 2 <= r && r <= 4 ? this.modules[e + n][t + r] = !0 : this.modules[e + n][t + r] = !1);
+			},
+			getBestMaskPattern: function() {
+				for (var e = 0, t = 0, n = 0; n < 8; n++) {
+					this.makeImpl(!0, n);
+					var i = r.getLostPoint(this);
+					(n === 0 || e > i) && (e = i, t = n);
+				}
+				return t;
+			},
+			createMovieClip: function(e, t, n) {
+				var r = e.createEmptyMovieClip(t, n);
+				this.make();
+				for (var i = 0; i < this.modules.length; i++) for (var a = +i, o = 0; o < this.modules[i].length; o++) {
+					var s = +o;
+					this.modules[i][o] && (r.beginFill(0, 100), r.moveTo(s, a), r.lineTo(s + 1, a), r.lineTo(s + 1, a + 1), r.lineTo(s, a + 1), r.endFill());
+				}
+				return r;
+			},
+			setupTimingPattern: function() {
+				for (var e = 8; e < this.moduleCount - 8; e++) this.modules[e][6] === null && (this.modules[e][6] = e % 2 == 0);
+				for (var t = 8; t < this.moduleCount - 8; t++) this.modules[6][t] === null && (this.modules[6][t] = t % 2 == 0);
+			},
+			setupPositionAdjustPattern: function() {
+				for (var e = r.getPatternPosition(this.typeNumber), t = 0; t < e.length; t++) for (var n = 0; n < e.length; n++) {
+					var i = e[t], a = e[n];
+					if (this.modules[i][a] === null) for (var o = -2; o <= 2; o++) for (var s = -2; s <= 2; s++) Math.abs(o) === 2 || Math.abs(s) === 2 || o === 0 && s === 0 ? this.modules[i + o][a + s] = !0 : this.modules[i + o][a + s] = !1;
+				}
+			},
+			setupTypeNumber: function(e) {
+				for (var t = r.getBCHTypeNumber(this.typeNumber), n, i = 0; i < 18; i++) n = !e && (t >> i & 1) == 1, this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = n;
+				for (var a = 0; a < 18; a++) n = !e && (t >> a & 1) == 1, this.modules[a % 3 + this.moduleCount - 8 - 3][Math.floor(a / 3)] = n;
+			},
+			setupTypeInfo: function(e, t) {
+				for (var n = this.errorCorrectLevel << 3 | t, i = r.getBCHTypeInfo(n), a, o = 0; o < 15; o++) a = !e && (i >> o & 1) == 1, o < 6 ? this.modules[o][8] = a : o < 8 ? this.modules[o + 1][8] = a : this.modules[this.moduleCount - 15 + o][8] = a;
+				for (var s = 0; s < 15; s++) a = !e && (i >> s & 1) == 1, s < 8 ? this.modules[8][this.moduleCount - s - 1] = a : s < 9 ? this.modules[8][15 - s - 1 + 1] = a : this.modules[8][15 - s - 1] = a;
+				this.modules[this.moduleCount - 8][8] = !e;
+			},
+			mapData: function(e, t) {
+				for (var n = -1, i = this.moduleCount - 1, a = 7, o = 0, s = this.moduleCount - 1; s > 0; s -= 2) for (s === 6 && s--;;) {
+					for (var c = 0; c < 2; c++) if (this.modules[i][s - c] === null) {
+						var l = !1;
+						o < e.length && (l = (e[o] >>> a & 1) == 1), r.getMask(t, i, s - c) && (l = !l), this.modules[i][s - c] = l, --a === -1 && (o++, a = 7);
+					}
+					if ((i += n) < 0 || this.moduleCount <= i) {
+						i -= n, n = -n;
+						break;
+					}
+				}
+			}
+		}, s.PAD0 = 236, s.PAD1 = 17, s.createData = function(e, t, n) {
+			for (var i = a.getRSBlocks(e, t), c = new o(), l = 0; l < n.length; l++) {
+				var u = n[l];
+				c.put(u.mode, 4), c.put(u.getLength(), r.getLengthInBits(u.mode, e)), u.write(c);
+			}
+			for (var d = 0, f = 0; f < i.length; f++) d += i[f].dataCount;
+			if (c.getLengthInBits() > d * 8) throw Error("code length overflow. (" + c.getLengthInBits() + ">" + d * 8 + ")");
+			for (c.getLengthInBits() + 4 <= d * 8 && c.put(0, 4); c.getLengthInBits() % 8 != 0;) c.putBit(!1);
+			for (; !(c.getLengthInBits() >= d * 8 || (c.put(s.PAD0, 8), c.getLengthInBits() >= d * 8));) c.put(s.PAD1, 8);
+			return s.createBytes(c, i);
+		}, s.createBytes = function(e, t) {
+			for (var n = 0, a = 0, o = 0, s = Array(t.length), c = Array(t.length), l = 0; l < t.length; l++) {
+				var u = t[l].dataCount, d = t[l].totalCount - u;
+				a = Math.max(a, u), o = Math.max(o, d), s[l] = Array(u);
+				for (var f = 0; f < s[l].length; f++) s[l][f] = 255 & e.buffer[f + n];
+				n += u;
+				var p = r.getErrorCorrectPolynomial(d), m = new i(s[l], p.getLength() - 1).mod(p);
+				c[l] = Array(p.getLength() - 1);
+				for (var h = 0; h < c[l].length; h++) {
+					var g = h + m.getLength() - c[l].length;
+					c[l][h] = g >= 0 ? m.get(g) : 0;
+				}
+			}
+			for (var _ = 0, v = 0; v < t.length; v++) _ += t[v].totalCount;
+			for (var y = Array(_), b = 0, x = 0; x < a; x++) for (var S = 0; S < t.length; S++) x < s[S].length && (y[b++] = s[S][x]);
+			for (var C = 0; C < o; C++) for (var w = 0; w < t.length; w++) C < c[w].length && (y[b++] = c[w][C]);
+			return y;
+		}, t.exports = s;
+	}), te = m(function(e, t) {
+		var n = ee(), r = S(), i = "\x1B[40m  \x1B[0m", a = "\x1B[47m  \x1B[0m", o = function(e) {
+			return e ? i : a;
+		}, s = function(e) {
+			return { times: function(t) {
+				return Array(t).join(e);
+			} };
+		}, c = function(e, t) {
+			for (var n = Array(e), r = 0; r < e; r++) n[r] = t;
+			return n;
+		};
+		t.exports = {
+			error: r.L,
+			generate: function(e, t, r) {
+				typeof t == "function" && (r = t, t = {});
+				var i = new n(-1, this.error);
+				i.addData(e), i.make();
+				var l = "";
+				if (t && t.small) {
+					var u = !0, d = !1, f = i.getModuleCount(), p = i.modules.slice(), m = f % 2 == 1;
+					m && p.push(c(f, d));
+					var h = {
+						WHITE_ALL: "█",
+						WHITE_BLACK: "▀",
+						BLACK_WHITE: "▄",
+						BLACK_ALL: " "
+					}, g = s(h.BLACK_WHITE).times(f + 3), _ = s(h.WHITE_BLACK).times(f + 3);
+					l += g + "\n";
+					for (var v = 0; v < f; v += 2) {
+						l += h.WHITE_ALL;
+						for (var y = 0; y < f; y++) p[v][y] === d && p[v + 1][y] === d ? l += h.WHITE_ALL : p[v][y] === d && p[v + 1][y] === u ? l += h.WHITE_BLACK : p[v][y] === u && p[v + 1][y] === d ? l += h.BLACK_WHITE : l += h.BLACK_ALL;
+						l += h.WHITE_ALL + "\n";
+					}
+					m || (l += _);
+				} else {
+					var b = s(a).times(i.getModuleCount() + 3);
+					l += b + "\n", i.modules.forEach(function(e) {
+						l += a, l += e.map(o).join(""), l += a + "\n";
+					}), l += b;
+				}
+				r ? r(l) : console.log(l);
+			},
+			setErrorLevel: function(e) {
+				this.error = r[e] || this.error;
+			}
+		};
+	}), ne = m(function(e, t) {
+		t.exports = function() {
+			return typeof Promise == "function" && Promise.prototype && Promise.prototype.then;
+		};
+	}), T = m(function(e) {
+		var t, n = [
+			0,
+			26,
+			44,
+			70,
+			100,
+			134,
+			172,
+			196,
+			242,
+			292,
+			346,
+			404,
+			466,
+			532,
+			581,
+			655,
+			733,
+			815,
+			901,
+			991,
+			1085,
+			1156,
+			1258,
+			1364,
+			1474,
+			1588,
+			1706,
+			1828,
+			1921,
+			2051,
+			2185,
+			2323,
+			2465,
+			2611,
+			2761,
+			2876,
+			3034,
+			3196,
+			3362,
+			3532,
+			3706
+		];
+		e.getSymbolSize = function(e) {
+			if (!e) throw Error("\"version\" cannot be null or undefined");
+			if (e < 1 || e > 40) throw Error("\"version\" should be in range from 1 to 40");
+			return e * 4 + 17;
+		}, e.getSymbolTotalCodewords = function(e) {
+			return n[e];
+		}, e.getBCHDigit = function(e) {
+			let t = 0;
+			for (; e !== 0;) t++, e >>>= 1;
+			return t;
+		}, e.setToSJISFunction = function(e) {
+			if (typeof e != "function") throw Error("\"toSJISFunc\" is not a valid function.");
+			t = e;
+		}, e.isKanjiModeEnabled = function() {
+			return typeof t < "u";
+		}, e.toSJIS = function(e) {
+			return t(e);
+		};
+	}), E = m(function(e) {
+		e.L = { bit: 1 }, e.M = { bit: 0 }, e.Q = { bit: 3 }, e.H = { bit: 2 };
+		function t(t) {
+			if (typeof t != "string") throw Error("Param is not a string");
+			switch (t.toLowerCase()) {
+				case "l":
+				case "low": return e.L;
+				case "m":
+				case "medium": return e.M;
+				case "q":
+				case "quartile": return e.Q;
+				case "h":
+				case "high": return e.H;
+				default: throw Error("Unknown EC Level: " + t);
+			}
+		}
+		e.isValid = function(e) {
+			return e && typeof e.bit < "u" && e.bit >= 0 && e.bit < 4;
+		}, e.from = function(n, r) {
+			if (e.isValid(n)) return n;
+			try {
+				return t(n);
+			} catch {
+				return r;
+			}
+		};
+	}), re = m(function(e, t) {
+		function n() {
+			this.buffer = [], this.length = 0;
+		}
+		n.prototype = {
+			get: function(e) {
+				let t = Math.floor(e / 8);
+				return (this.buffer[t] >>> 7 - e % 8 & 1) == 1;
+			},
+			put: function(e, t) {
+				for (let n = 0; n < t; n++) this.putBit((e >>> t - n - 1 & 1) == 1);
+			},
+			getLengthInBits: function() {
+				return this.length;
+			},
+			putBit: function(e) {
+				let t = Math.floor(this.length / 8);
+				this.buffer.length <= t && this.buffer.push(0), e && (this.buffer[t] |= 128 >>> this.length % 8), this.length++;
+			}
+		}, t.exports = n;
+	}), ie = m(function(e, t) {
+		function n(e) {
+			if (!e || e < 1) throw Error("BitMatrix size must be defined and greater than 0");
+			this.size = e, this.data = new Uint8Array(e * e), this.reservedBit = new Uint8Array(e * e);
+		}
+		n.prototype.set = function(e, t, n, r) {
+			let i = e * this.size + t;
+			this.data[i] = n, r && (this.reservedBit[i] = !0);
+		}, n.prototype.get = function(e, t) {
+			return this.data[e * this.size + t];
+		}, n.prototype.xor = function(e, t, n) {
+			this.data[e * this.size + t] ^= n;
+		}, n.prototype.isReserved = function(e, t) {
+			return this.reservedBit[e * this.size + t];
+		}, t.exports = n;
+	}), ae = m(function(e) {
+		var t = T().getSymbolSize;
+		e.getRowColCoords = function(e) {
+			if (e === 1) return [];
+			let n = Math.floor(e / 7) + 2, r = t(e), i = r === 145 ? 26 : Math.ceil((r - 13) / (2 * n - 2)) * 2, a = [r - 7];
+			for (let e = 1; e < n - 1; e++) a[e] = a[e - 1] - i;
+			return a.push(6), a.reverse();
+		}, e.getPositions = function(t) {
+			let n = [], r = e.getRowColCoords(t), i = r.length;
+			for (let e = 0; e < i; e++) for (let t = 0; t < i; t++) e === 0 && t === 0 || e === 0 && t === i - 1 || e === i - 1 && t === 0 || n.push([r[e], r[t]]);
+			return n;
+		};
+	}), oe = m(function(e) {
+		var t = T().getSymbolSize;
+		e.getPositions = function(e) {
+			let n = t(e);
+			return [
+				[0, 0],
+				[n - 7, 0],
+				[0, n - 7]
+			];
+		};
+	}), se = m(function(e) {
+		e.Patterns = {
+			PATTERN000: 0,
+			PATTERN001: 1,
+			PATTERN010: 2,
+			PATTERN011: 3,
+			PATTERN100: 4,
+			PATTERN101: 5,
+			PATTERN110: 6,
+			PATTERN111: 7
+		};
+		var t = {
+			N1: 3,
+			N2: 3,
+			N3: 40,
+			N4: 10
+		};
+		e.isValid = function(e) {
+			return e != null && e !== "" && !isNaN(e) && e >= 0 && e <= 7;
+		}, e.from = function(t) {
+			return e.isValid(t) ? parseInt(t, 10) : void 0;
+		}, e.getPenaltyN1 = function(e) {
+			let n = e.size, r = 0, i = 0, a = 0, o = null, s = null;
+			for (let c = 0; c < n; c++) {
+				i = a = 0, o = s = null;
+				for (let l = 0; l < n; l++) {
+					let n = e.get(c, l);
+					n === o ? i++ : (i >= 5 && (r += t.N1 + (i - 5)), o = n, i = 1), (n = e.get(l, c)) === s ? a++ : (a >= 5 && (r += t.N1 + (a - 5)), s = n, a = 1);
+				}
+				i >= 5 && (r += t.N1 + (i - 5)), a >= 5 && (r += t.N1 + (a - 5));
+			}
+			return r;
+		}, e.getPenaltyN2 = function(e) {
+			let n = e.size, r = 0;
+			for (let t = 0; t < n - 1; t++) for (let i = 0; i < n - 1; i++) {
+				let n = e.get(t, i) + e.get(t, i + 1) + e.get(t + 1, i) + e.get(t + 1, i + 1);
+				(n === 4 || n === 0) && r++;
+			}
+			return r * t.N2;
+		}, e.getPenaltyN3 = function(e) {
+			let n = e.size, r = 0, i = 0, a = 0;
+			for (let t = 0; t < n; t++) {
+				i = a = 0;
+				for (let o = 0; o < n; o++) i = i << 1 & 2047 | e.get(t, o), o >= 10 && (i === 1488 || i === 93) && r++, a = a << 1 & 2047 | e.get(o, t), o >= 10 && (a === 1488 || a === 93) && r++;
+			}
+			return r * t.N3;
+		}, e.getPenaltyN4 = function(e) {
+			let n = 0, r = e.data.length;
+			for (let t = 0; t < r; t++) n += e.data[t];
+			return Math.abs(Math.ceil(n * 100 / r / 5) - 10) * t.N4;
+		};
+		function n(t, n, r) {
+			switch (t) {
+				case e.Patterns.PATTERN000: return (n + r) % 2 == 0;
+				case e.Patterns.PATTERN001: return n % 2 == 0;
+				case e.Patterns.PATTERN010: return r % 3 == 0;
+				case e.Patterns.PATTERN011: return (n + r) % 3 == 0;
+				case e.Patterns.PATTERN100: return (Math.floor(n / 2) + Math.floor(r / 3)) % 2 == 0;
+				case e.Patterns.PATTERN101: return n * r % 2 + n * r % 3 == 0;
+				case e.Patterns.PATTERN110: return (n * r % 2 + n * r % 3) % 2 == 0;
+				case e.Patterns.PATTERN111: return (n * r % 3 + (n + r) % 2) % 2 == 0;
+				default: throw Error("bad maskPattern:" + t);
+			}
+		}
+		e.applyMask = function(e, t) {
+			let r = t.size;
+			for (let i = 0; i < r; i++) for (let a = 0; a < r; a++) t.isReserved(a, i) || t.xor(a, i, n(e, a, i));
+		}, e.getBestMask = function(t, n) {
+			let r = Object.keys(e.Patterns).length, i = 0, a = 1 / 0;
+			for (let o = 0; o < r; o++) {
+				n(o), e.applyMask(o, t);
+				let r = e.getPenaltyN1(t) + e.getPenaltyN2(t) + e.getPenaltyN3(t) + e.getPenaltyN4(t);
+				e.applyMask(o, t), r < a && (a = r, i = o);
+			}
+			return i;
+		};
+	}), ce = m(function(e) {
+		var t = E(), n = [
+			1,
+			1,
+			1,
+			1,
+			1,
+			1,
+			1,
+			1,
+			1,
+			1,
+			2,
+			2,
+			1,
+			2,
+			2,
+			4,
+			1,
+			2,
+			4,
+			4,
+			2,
+			4,
+			4,
+			4,
+			2,
+			4,
+			6,
+			5,
+			2,
+			4,
+			6,
+			6,
+			2,
+			5,
+			8,
+			8,
+			4,
+			5,
+			8,
+			8,
+			4,
+			5,
+			8,
+			11,
+			4,
+			8,
+			10,
+			11,
+			4,
+			9,
+			12,
+			16,
+			4,
+			9,
+			16,
+			16,
+			6,
+			10,
+			12,
+			18,
+			6,
+			10,
+			17,
+			16,
+			6,
+			11,
+			16,
+			19,
+			6,
+			13,
+			18,
+			21,
+			7,
+			14,
+			21,
+			25,
+			8,
+			16,
+			20,
+			25,
+			8,
+			17,
+			23,
+			25,
+			9,
+			17,
+			23,
+			34,
+			9,
+			18,
+			25,
+			30,
+			10,
+			20,
+			27,
+			32,
+			12,
+			21,
+			29,
+			35,
+			12,
+			23,
+			34,
+			37,
+			12,
+			25,
+			34,
+			40,
+			13,
+			26,
+			35,
+			42,
+			14,
+			28,
+			38,
+			45,
+			15,
+			29,
+			40,
+			48,
+			16,
+			31,
+			43,
+			51,
+			17,
+			33,
+			45,
+			54,
+			18,
+			35,
+			48,
+			57,
+			19,
+			37,
+			51,
+			60,
+			19,
+			38,
+			53,
+			63,
+			20,
+			40,
+			56,
+			66,
+			21,
+			43,
+			59,
+			70,
+			22,
+			45,
+			62,
+			74,
+			24,
+			47,
+			65,
+			77,
+			25,
+			49,
+			68,
+			81
+		], r = [
+			7,
+			10,
+			13,
+			17,
+			10,
+			16,
+			22,
+			28,
+			15,
+			26,
+			36,
+			44,
+			20,
+			36,
+			52,
+			64,
+			26,
+			48,
+			72,
+			88,
+			36,
+			64,
+			96,
+			112,
+			40,
+			72,
+			108,
+			130,
+			48,
+			88,
+			132,
+			156,
+			60,
+			110,
+			160,
+			192,
+			72,
+			130,
+			192,
+			224,
+			80,
+			150,
+			224,
+			264,
+			96,
+			176,
+			260,
+			308,
+			104,
+			198,
+			288,
+			352,
+			120,
+			216,
+			320,
+			384,
+			132,
+			240,
+			360,
+			432,
+			144,
+			280,
+			408,
+			480,
+			168,
+			308,
+			448,
+			532,
+			180,
+			338,
+			504,
+			588,
+			196,
+			364,
+			546,
+			650,
+			224,
+			416,
+			600,
+			700,
+			224,
+			442,
+			644,
+			750,
+			252,
+			476,
+			690,
+			816,
+			270,
+			504,
+			750,
+			900,
+			300,
+			560,
+			810,
+			960,
+			312,
+			588,
+			870,
+			1050,
+			336,
+			644,
+			952,
+			1110,
+			360,
+			700,
+			1020,
+			1200,
+			390,
+			728,
+			1050,
+			1260,
+			420,
+			784,
+			1140,
+			1350,
+			450,
+			812,
+			1200,
+			1440,
+			480,
+			868,
+			1290,
+			1530,
+			510,
+			924,
+			1350,
+			1620,
+			540,
+			980,
+			1440,
+			1710,
+			570,
+			1036,
+			1530,
+			1800,
+			570,
+			1064,
+			1590,
+			1890,
+			600,
+			1120,
+			1680,
+			1980,
+			630,
+			1204,
+			1770,
+			2100,
+			660,
+			1260,
+			1860,
+			2220,
+			720,
+			1316,
+			1950,
+			2310,
+			750,
+			1372,
+			2040,
+			2430
+		];
+		e.getBlocksCount = function(e, r) {
+			switch (r) {
+				case t.L: return n[(e - 1) * 4 + 0];
+				case t.M: return n[(e - 1) * 4 + 1];
+				case t.Q: return n[(e - 1) * 4 + 2];
+				case t.H: return n[(e - 1) * 4 + 3];
+			}
+		}, e.getTotalCodewordsCount = function(e, n) {
+			switch (n) {
+				case t.L: return r[(e - 1) * 4 + 0];
+				case t.M: return r[(e - 1) * 4 + 1];
+				case t.Q: return r[(e - 1) * 4 + 2];
+				case t.H: return r[(e - 1) * 4 + 3];
+			}
+		};
+	}), le = m(function(e) {
+		var t = /* @__PURE__ */ new Uint8Array(512), n = /* @__PURE__ */ new Uint8Array(256);
+		{
+			let e = 1;
+			for (let r = 0; r < 255; r++) t[r] = e, n[e] = r, (e <<= 1) & 256 && (e ^= 285);
+			for (let e = 255; e < 512; e++) t[e] = t[e - 255];
+		}
+		e.log = function(e) {
+			if (e < 1) throw Error("log(" + e + ")");
+			return n[e];
+		}, e.exp = function(e) {
+			return t[e];
+		}, e.mul = function(e, r) {
+			return e === 0 || r === 0 ? 0 : t[n[e] + n[r]];
+		};
+	}), ue = m(function(e) {
+		var t = le();
+		e.mul = function(e, n) {
+			let r = new Uint8Array(e.length + n.length - 1);
+			for (let i = 0; i < e.length; i++) for (let a = 0; a < n.length; a++) r[i + a] ^= t.mul(e[i], n[a]);
+			return r;
+		}, e.mod = function(e, n) {
+			let r = new Uint8Array(e);
+			for (; r.length - n.length >= 0;) {
+				let e = r[0];
+				for (let i = 0; i < n.length; i++) r[i] ^= t.mul(n[i], e);
+				let i = 0;
+				for (; i < r.length && r[i] === 0;) i++;
+				r = r.slice(i);
+			}
+			return r;
+		}, e.generateECPolynomial = function(n) {
+			let r = new Uint8Array([1]);
+			for (let i = 0; i < n; i++) r = e.mul(r, new Uint8Array([1, t.exp(i)]));
+			return r;
+		};
+	}), de = m(function(e, t) {
+		var n = ue();
+		function r(e) {
+			this.genPoly = void 0, this.degree = e, this.degree && this.initialize(this.degree);
+		}
+		r.prototype.initialize = function(e) {
+			this.degree = e, this.genPoly = n.generateECPolynomial(this.degree);
+		}, r.prototype.encode = function(e) {
+			if (!this.genPoly) throw Error("Encoder not initialized");
+			let t = new Uint8Array(e.length + this.degree);
+			t.set(e);
+			let r = n.mod(t, this.genPoly), i = this.degree - r.length;
+			if (i > 0) {
+				let e = new Uint8Array(this.degree);
+				return e.set(r, i), e;
+			}
+			return r;
+		}, t.exports = r;
+	}), et = m(function(e) {
+		e.isValid = function(e) {
+			return !isNaN(e) && e >= 1 && e <= 40;
+		};
+	}), tt = m(function(e) {
+		var t = "(?:[u3000-u303F]|[u3040-u309F]|[u30A0-u30FF]|[uFF00-uFFEF]|[u4E00-u9FAF]|[u2605-u2606]|[u2190-u2195]|u203B|[u2010u2015u2018u2019u2025u2026u201Cu201Du2225u2260]|[u0391-u0451]|[u00A7u00A8u00B1u00B4u00D7u00F7])+";
+		t = t.replace(/u/g, "\\u");
+		var n = "(?:(?![A-Z0-9 $%*+\\-./:]|" + t + ")(?:.|[\r\n]))+";
+		e.KANJI = new RegExp(t, "g"), e.BYTE_KANJI = /* @__PURE__ */ RegExp("[^A-Z0-9 $%*+\\-./:]+", "g"), e.BYTE = new RegExp(n, "g"), e.NUMERIC = /* @__PURE__ */ RegExp("[0-9]+", "g"), e.ALPHANUMERIC = /* @__PURE__ */ RegExp("[A-Z $%*+\\-./:]+", "g");
+		var r = RegExp("^" + t + "$"), i = /* @__PURE__ */ RegExp("^[0-9]+$"), a = /* @__PURE__ */ RegExp("^[A-Z0-9 $%*+\\-./:]+$");
+		e.testKanji = function(e) {
+			return r.test(e);
+		}, e.testNumeric = function(e) {
+			return i.test(e);
+		}, e.testAlphanumeric = function(e) {
+			return a.test(e);
+		};
+	}), D = m(function(e) {
+		var t = et(), n = tt();
+		e.NUMERIC = {
+			id: "Numeric",
+			bit: 1,
+			ccBits: [
+				10,
+				12,
+				14
+			]
+		}, e.ALPHANUMERIC = {
+			id: "Alphanumeric",
+			bit: 2,
+			ccBits: [
+				9,
+				11,
+				13
+			]
+		}, e.BYTE = {
+			id: "Byte",
+			bit: 4,
+			ccBits: [
+				8,
+				16,
+				16
+			]
+		}, e.KANJI = {
+			id: "Kanji",
+			bit: 8,
+			ccBits: [
+				8,
+				10,
+				12
+			]
+		}, e.MIXED = { bit: -1 }, e.getCharCountIndicator = function(e, n) {
+			if (!e.ccBits) throw Error("Invalid mode: " + e);
+			if (!t.isValid(n)) throw Error("Invalid version: " + n);
+			return n >= 1 && n < 10 ? e.ccBits[0] : n < 27 ? e.ccBits[1] : e.ccBits[2];
+		}, e.getBestModeForData = function(t) {
+			return n.testNumeric(t) ? e.NUMERIC : n.testAlphanumeric(t) ? e.ALPHANUMERIC : n.testKanji(t) ? e.KANJI : e.BYTE;
+		}, e.toString = function(e) {
+			if (e && e.id) return e.id;
+			throw Error("Invalid mode");
+		}, e.isValid = function(e) {
+			return e && e.bit && e.ccBits;
+		};
+		function r(t) {
+			if (typeof t != "string") throw Error("Param is not a string");
+			switch (t.toLowerCase()) {
+				case "numeric": return e.NUMERIC;
+				case "alphanumeric": return e.ALPHANUMERIC;
+				case "kanji": return e.KANJI;
+				case "byte": return e.BYTE;
+				default: throw Error("Unknown mode: " + t);
+			}
+		}
+		e.from = function(t, n) {
+			if (e.isValid(t)) return t;
+			try {
+				return r(t);
+			} catch {
+				return n;
+			}
+		};
+	}), nt = m(function(e) {
+		var t = T(), n = ce(), r = E(), i = D(), a = et(), o = t.getBCHDigit(7973);
+		function s(e, t) {
+			return i.getCharCountIndicator(e, t) + 4;
+		}
+		function c(e, t) {
+			let n = 0;
+			return e.forEach(function(e) {
+				let r = s(e.mode, t);
+				n += r + e.getBitsLength();
+			}), n;
+		}
+		e.from = function(e, t) {
+			return a.isValid(e) ? parseInt(e, 10) : t;
+		}, e.getCapacity = function(e, r, o) {
+			if (!a.isValid(e)) throw Error("Invalid QR Code version");
+			typeof o > "u" && (o = i.BYTE);
+			let c = (t.getSymbolTotalCodewords(e) - n.getTotalCodewordsCount(e, r)) * 8;
+			if (o === i.MIXED) return c;
+			let l = c - s(o, e);
+			switch (o) {
+				case i.NUMERIC: return Math.floor(l / 10 * 3);
+				case i.ALPHANUMERIC: return Math.floor(l / 11 * 2);
+				case i.KANJI: return Math.floor(l / 13);
+				case i.BYTE:
+				default: return Math.floor(l / 8);
+			}
+		}, e.getBestVersionForData = function(t, n) {
+			let a, o = r.from(n, r.M);
+			if (Array.isArray(t)) {
+				if (t.length > 1) return function(t, n) {
+					for (let r = 1; r <= 40; r++) if (c(t, r) <= e.getCapacity(r, n, i.MIXED)) return r;
+				}(t, o);
+				if (t.length === 0) return 1;
+				a = t[0];
+			} else a = t;
+			return function(t, n, r) {
+				for (let i = 1; i <= 40; i++) if (n <= e.getCapacity(i, r, t)) return i;
+			}(a.mode, a.getLength(), o);
+		}, e.getEncodedBits = function(e) {
+			if (!a.isValid(e) || e < 7) throw Error("Invalid QR Code version");
+			let n = e << 12;
+			for (; t.getBCHDigit(n) - o >= 0;) n ^= 7973 << t.getBCHDigit(n) - o;
+			return e << 12 | n;
+		};
+	}), rt = m(function(e) {
+		var t = T(), n = t.getBCHDigit(1335);
+		e.getEncodedBits = function(e, r) {
+			let i = e.bit << 3 | r, a = i << 10;
+			for (; t.getBCHDigit(a) - n >= 0;) a ^= 1335 << t.getBCHDigit(a) - n;
+			return (i << 10 | a) ^ 21522;
+		};
+	}), it = m(function(e, t) {
+		var n = D();
+		function r(e) {
+			this.mode = n.NUMERIC, this.data = e.toString();
+		}
+		r.getBitsLength = function(e) {
+			return 10 * Math.floor(e / 3) + (e % 3 ? e % 3 * 3 + 1 : 0);
+		}, r.prototype.getLength = function() {
+			return this.data.length;
+		}, r.prototype.getBitsLength = function() {
+			return r.getBitsLength(this.data.length);
+		}, r.prototype.write = function(e) {
+			let t, n, r;
+			for (t = 0; t + 3 <= this.data.length; t += 3) n = this.data.substr(t, 3), r = parseInt(n, 10), e.put(r, 10);
+			let i = this.data.length - t;
+			i > 0 && (n = this.data.substr(t), r = parseInt(n, 10), e.put(r, i * 3 + 1));
+		}, t.exports = r;
+	}), at = m(function(e, t) {
+		var n = D(), r = /* @__PURE__ */ "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:".split("");
+		function i(e) {
+			this.mode = n.ALPHANUMERIC, this.data = e;
+		}
+		i.getBitsLength = function(e) {
+			return 11 * Math.floor(e / 2) + e % 2 * 6;
+		}, i.prototype.getLength = function() {
+			return this.data.length;
+		}, i.prototype.getBitsLength = function() {
+			return i.getBitsLength(this.data.length);
+		}, i.prototype.write = function(e) {
+			let t = 0;
+			for (; t + 2 <= this.data.length; t += 2) {
+				let n = r.indexOf(this.data[t]) * 45;
+				n += r.indexOf(this.data[t + 1]), e.put(n, 11);
+			}
+			this.data.length % 2 && e.put(r.indexOf(this.data[t]), 6);
+		}, t.exports = i;
+	}), ot = m(function(e, t) {
+		var n = D();
+		function r(e) {
+			this.mode = n.BYTE, this.data = typeof e == "string" ? new TextEncoder().encode(e) : new Uint8Array(e);
+		}
+		r.getBitsLength = function(e) {
+			return e * 8;
+		}, r.prototype.getLength = function() {
+			return this.data.length;
+		}, r.prototype.getBitsLength = function() {
+			return r.getBitsLength(this.data.length);
+		}, r.prototype.write = function(e) {
+			for (let t = 0, n = this.data.length; t < n; t++) e.put(this.data[t], 8);
+		}, t.exports = r;
+	}), st = m(function(e, t) {
+		var n = D(), r = T();
+		function i(e) {
+			this.mode = n.KANJI, this.data = e;
+		}
+		i.getBitsLength = function(e) {
+			return e * 13;
+		}, i.prototype.getLength = function() {
+			return this.data.length;
+		}, i.prototype.getBitsLength = function() {
+			return i.getBitsLength(this.data.length);
+		}, i.prototype.write = function(e) {
+			let t = 0;
+			for (; t < this.data.length; t++) {
+				let n = r.toSJIS(this.data[t]);
+				if (n >= 33088 && n <= 40956) n -= 33088;
+				else if (n >= 57408 && n <= 60351) n -= 49472;
+				else throw Error("Invalid SJIS character: " + this.data[t] + "\nMake sure your charset is UTF-8");
+				n = (n >>> 8 & 255) * 192 + (n & 255), e.put(n, 13);
+			}
+		}, t.exports = i;
+	}), ct = m(function(e, t) {
+		var n = {
+			single_source_shortest_paths: function(e, t, r) {
+				var i = {}, a = {};
+				a[t] = 0;
+				var o = n.PriorityQueue.make();
+				o.push(t, 0);
+				for (var s, c, l, u, d, f, p, m; !o.empty();) for (l in s = o.pop(), c = s.value, u = s.cost, d = e[c] || {}) d.hasOwnProperty(l) && (f = d[l], p = u + f, m = a[l], typeof a[l] > "u" || m > p) && (a[l] = p, o.push(l, p), i[l] = c);
+				if (typeof r < "u" && typeof a[r] > "u") {
+					var h = [
+						"Could not find a path from ",
+						t,
+						" to ",
+						r,
+						"."
+					].join("");
+					throw Error(h);
+				}
+				return i;
+			},
+			extract_shortest_path_from_predecessor_list: function(e, t) {
+				for (var n = [], r = t; r;) n.push(r), e[r], r = e[r];
+				return n.reverse(), n;
+			},
+			find_path: function(e, t, r) {
+				var i = n.single_source_shortest_paths(e, t, r);
+				return n.extract_shortest_path_from_predecessor_list(i, r);
+			},
+			PriorityQueue: {
+				make: function(e) {
+					var t = n.PriorityQueue, r = {}, i;
+					for (i in e ||= {}, t) t.hasOwnProperty(i) && (r[i] = t[i]);
+					return r.queue = [], r.sorter = e.sorter || t.default_sorter, r;
+				},
+				default_sorter: function(e, t) {
+					return e.cost - t.cost;
+				},
+				push: function(e, t) {
+					var n = {
+						value: e,
+						cost: t
+					};
+					this.queue.push(n), this.queue.sort(this.sorter);
+				},
+				pop: function() {
+					return this.queue.shift();
+				},
+				empty: function() {
+					return this.queue.length === 0;
+				}
+			}
+		};
+		typeof t < "u" && (t.exports = n);
+	}), lt = m(function(e) {
+		var t = D(), n = it(), r = at(), i = ot(), a = st(), o = tt(), s = T(), c = ct();
+		function l(e) {
+			return unescape(encodeURIComponent(e)).length;
+		}
+		function u(e, t, n) {
+			let r = [], i;
+			for (; (i = e.exec(n)) !== null;) r.push({
+				data: i[0],
+				index: i.index,
+				mode: t,
+				length: i[0].length
+			});
+			return r;
+		}
+		function d(e) {
+			let n = u(o.NUMERIC, t.NUMERIC, e), r = u(o.ALPHANUMERIC, t.ALPHANUMERIC, e), i, a;
+			return s.isKanjiModeEnabled() ? (i = u(o.BYTE, t.BYTE, e), a = u(o.KANJI, t.KANJI, e)) : (i = u(o.BYTE_KANJI, t.BYTE, e), a = []), n.concat(r, i, a).sort(function(e, t) {
+				return e.index - t.index;
+			}).map(function(e) {
+				return {
+					data: e.data,
+					mode: e.mode,
+					length: e.length
+				};
+			});
+		}
+		function f(e, o) {
+			switch (o) {
+				case t.NUMERIC: return n.getBitsLength(e);
+				case t.ALPHANUMERIC: return r.getBitsLength(e);
+				case t.KANJI: return a.getBitsLength(e);
+				case t.BYTE: return i.getBitsLength(e);
+			}
+		}
+		function p(e) {
+			let n = [];
+			for (let r = 0; r < e.length; r++) {
+				let i = e[r];
+				switch (i.mode) {
+					case t.NUMERIC:
+						n.push([
+							i,
+							{
+								data: i.data,
+								mode: t.ALPHANUMERIC,
+								length: i.length
+							},
+							{
+								data: i.data,
+								mode: t.BYTE,
+								length: i.length
+							}
+						]);
+						break;
+					case t.ALPHANUMERIC:
+						n.push([i, {
+							data: i.data,
+							mode: t.BYTE,
+							length: i.length
+						}]);
+						break;
+					case t.KANJI:
+						n.push([i, {
+							data: i.data,
+							mode: t.BYTE,
+							length: l(i.data)
+						}]);
+						break;
+					case t.BYTE: n.push([{
+						data: i.data,
+						mode: t.BYTE,
+						length: l(i.data)
+					}]);
+				}
+			}
+			return n;
+		}
+		function m(e, n) {
+			let r = {}, i = { start: {} }, a = ["start"];
+			for (let o = 0; o < e.length; o++) {
+				let s = e[o], c = [];
+				for (let e = 0; e < s.length; e++) {
+					let l = s[e], u = "" + o + e;
+					c.push(u), r[u] = {
+						node: l,
+						lastCount: 0
+					}, i[u] = {};
+					for (let e = 0; e < a.length; e++) {
+						let o = a[e];
+						r[o] && r[o].node.mode === l.mode ? (i[o][u] = f(r[o].lastCount + l.length, l.mode) - f(r[o].lastCount, l.mode), r[o].lastCount += l.length) : (r[o] && (r[o].lastCount = l.length), i[o][u] = f(l.length, l.mode) + 4 + t.getCharCountIndicator(l.mode, n));
+					}
+				}
+				a = c;
+			}
+			for (let e = 0; e < a.length; e++) i[a[e]].end = 0;
+			return {
+				map: i,
+				table: r
+			};
+		}
+		function h(e, o) {
+			let c, l = t.getBestModeForData(e);
+			if ((c = t.from(o, l)) !== t.BYTE && c.bit < l.bit) throw Error("\"" + e + "\" cannot be encoded with mode " + t.toString(c) + ".\n Suggested mode is: " + t.toString(l));
+			switch (c === t.KANJI && !s.isKanjiModeEnabled() && (c = t.BYTE), c) {
+				case t.NUMERIC: return new n(e);
+				case t.ALPHANUMERIC: return new r(e);
+				case t.KANJI: return new a(e);
+				case t.BYTE: return new i(e);
+			}
+		}
+		e.fromArray = function(e) {
+			return e.reduce(function(e, t) {
+				return typeof t == "string" ? e.push(h(t, null)) : t.data && e.push(h(t.data, t.mode)), e;
+			}, []);
+		}, e.fromString = function(t, n) {
+			let r = m(p(d(t, s.isKanjiModeEnabled())), n), i = c.find_path(r.map, "start", "end"), a = [];
+			for (let e = 1; e < i.length - 1; e++) a.push(r.table[i[e]].node);
+			return e.fromArray(a.reduce(function(e, t) {
+				let n = e.length - 1 >= 0 ? e[e.length - 1] : null;
+				return n && n.mode === t.mode ? (e[e.length - 1].data += t.data, e) : (e.push(t), e);
+			}, []));
+		}, e.rawSplit = function(t) {
+			return e.fromArray(d(t, s.isKanjiModeEnabled()));
+		};
+	}), ut = m(function(e) {
+		var t = T(), n = E(), r = re(), i = ie(), a = ae(), o = oe(), s = se(), c = ce(), l = de(), u = nt(), d = rt(), f = D(), p = lt();
+		function m(e, t) {
+			let n = e.size, r = o.getPositions(t);
+			for (let t = 0; t < r.length; t++) {
+				let i = r[t][0], a = r[t][1];
+				for (let t = -1; t <= 7; t++) if (!(i + t <= -1 || n <= i + t)) for (let r = -1; r <= 7; r++) a + r <= -1 || n <= a + r || (t >= 0 && t <= 6 && (r === 0 || r === 6) || r >= 0 && r <= 6 && (t === 0 || t === 6) || t >= 2 && t <= 4 && r >= 2 && r <= 4 ? e.set(i + t, a + r, !0, !0) : e.set(i + t, a + r, !1, !0));
+			}
+		}
+		function h(e) {
+			let t = e.size;
+			for (let n = 8; n < t - 8; n++) {
+				let t = n % 2 == 0;
+				e.set(n, 6, t, !0), e.set(6, n, t, !0);
+			}
+		}
+		function g(e, t) {
+			let n = a.getPositions(t);
+			for (let t = 0; t < n.length; t++) {
+				let r = n[t][0], i = n[t][1];
+				for (let t = -2; t <= 2; t++) for (let n = -2; n <= 2; n++) t === -2 || t === 2 || n === -2 || n === 2 || t === 0 && n === 0 ? e.set(r + t, i + n, !0, !0) : e.set(r + t, i + n, !1, !0);
+			}
+		}
+		function _(e, t) {
+			let n = e.size, r = u.getEncodedBits(t), i, a, o;
+			for (let t = 0; t < 18; t++) i = Math.floor(t / 3), a = t % 3 + n - 8 - 3, o = (r >> t & 1) == 1, e.set(i, a, o, !0), e.set(a, i, o, !0);
+		}
+		function v(e, t, n) {
+			let r = e.size, i = d.getEncodedBits(t, n), a, o;
+			for (a = 0; a < 15; a++) o = (i >> a & 1) == 1, a < 6 ? e.set(a, 8, o, !0) : a < 8 ? e.set(a + 1, 8, o, !0) : e.set(r - 15 + a, 8, o, !0), a < 8 ? e.set(8, r - a - 1, o, !0) : a < 9 ? e.set(8, 15 - a - 1 + 1, o, !0) : e.set(8, 15 - a - 1, o, !0);
+			e.set(r - 8, 8, 1, !0);
+		}
+		function y(e, t) {
+			let n = e.size, r = -1, i = n - 1, a = 7, o = 0;
+			for (let s = n - 1; s > 0; s -= 2) for (s === 6 && s--;;) {
+				for (let n = 0; n < 2; n++) if (!e.isReserved(i, s - n)) {
+					let r = !1;
+					o < t.length && (r = (t[o] >>> a & 1) == 1), e.set(i, s - n, r), --a === -1 && (o++, a = 7);
+				}
+				if ((i += r) < 0 || n <= i) {
+					i -= r, r = -r;
+					break;
+				}
+			}
+		}
+		function b(e, n, i) {
+			let a = new r();
+			i.forEach(function(t) {
+				a.put(t.mode.bit, 4), a.put(t.getLength(), f.getCharCountIndicator(t.mode, e)), t.write(a);
+			});
+			let o = (t.getSymbolTotalCodewords(e) - c.getTotalCodewordsCount(e, n)) * 8;
+			for (a.getLengthInBits() + 4 <= o && a.put(0, 4); a.getLengthInBits() % 8 != 0;) a.putBit(0);
+			let s = (o - a.getLengthInBits()) / 8;
+			for (let e = 0; e < s; e++) a.put(e % 2 ? 17 : 236, 8);
+			return x(a, e, n);
+		}
+		function x(e, n, r) {
+			let i = t.getSymbolTotalCodewords(n), a = i - c.getTotalCodewordsCount(n, r), o = c.getBlocksCount(n, r), s = o - i % o, u = Math.floor(i / o), d = Math.floor(a / o), f = d + 1, p = u - d, m = new l(p), h = 0, g = Array(o), _ = Array(o), v = 0, y = new Uint8Array(e.buffer);
+			for (let e = 0; e < o; e++) {
+				let t = e < s ? d : f;
+				g[e] = y.slice(h, h + t), _[e] = m.encode(g[e]), h += t, v = Math.max(v, t);
+			}
+			let b = new Uint8Array(i), x = 0, S, C;
+			for (S = 0; S < v; S++) for (C = 0; C < o; C++) S < g[C].length && (b[x++] = g[C][S]);
+			for (S = 0; S < p; S++) for (C = 0; C < o; C++) b[x++] = _[C][S];
+			return b;
+		}
+		function S(e, n, r, a) {
+			let o;
+			if (Array.isArray(e)) o = p.fromArray(e);
+			else if (typeof e == "string") {
+				let t = n;
+				if (!t) {
+					let n = p.rawSplit(e);
+					t = u.getBestVersionForData(n, r);
+				}
+				o = p.fromString(e, t || 40);
+			} else throw Error("Invalid data");
+			let c = u.getBestVersionForData(o, r);
+			if (!c) throw Error("The amount of data is too big to be stored in a QR Code");
+			if (!n) n = c;
+			else if (n < c) throw Error("\nThe chosen QR Code version cannot contain this amount of data.\nMinimum version required to store current data is: " + c + ".\n");
+			let l = b(n, r, o), d = new i(t.getSymbolSize(n));
+			return m(d, n), h(d), g(d, n), v(d, r, 0), n >= 7 && _(d, n), y(d, l), isNaN(a) && (a = s.getBestMask(d, v.bind(null, d, r))), s.applyMask(a, d), v(d, r, a), {
+				modules: d,
+				version: n,
+				errorCorrectionLevel: r,
+				maskPattern: a,
+				segments: o
+			};
+		}
+		e.create = function(e, r) {
+			if (typeof e > "u" || e === "") throw Error("No input text");
+			let i = n.M, a, o;
+			return typeof r < "u" && (i = n.from(r.errorCorrectionLevel, n.M), a = u.from(r.version), o = s.from(r.maskPattern), r.toSJISFunc && t.setToSJISFunction(r.toSJISFunc)), S(e, a, i, o);
+		};
+	}), dt = m(function(t, n) {
+		var r = e("util"), i = e("stream"), a = n.exports = function() {
+			i.call(this), this._buffers = [], this._buffered = 0, this._reads = [], this._paused = !1, this._encoding = "utf8", this.writable = !0;
+		};
+		r.inherits(a, i), a.prototype.read = function(e, t) {
+			this._reads.push({
+				length: Math.abs(e),
+				allowLess: e < 0,
+				func: t
+			}), process.nextTick(function() {
+				this._process(), this._paused && this._reads && this._reads.length > 0 && (this._paused = !1, this.emit("drain"));
+			}.bind(this));
+		}, a.prototype.write = function(e, t) {
+			if (!this.writable) return this.emit("error", Error("Stream not writable")), !1;
+			let n;
+			return n = Buffer.isBuffer(e) ? e : Buffer.from(e, t || this._encoding), this._buffers.push(n), this._buffered += n.length, this._process(), this._reads && this._reads.length === 0 && (this._paused = !0), this.writable && !this._paused;
+		}, a.prototype.end = function(e, t) {
+			e && this.write(e, t), this.writable = !1, this._buffers && (this._buffers.length === 0 ? this._end() : (this._buffers.push(null), this._process()));
+		}, a.prototype.destroySoon = a.prototype.end, a.prototype._end = function() {
+			this._reads.length > 0 && this.emit("error", Error("Unexpected end of input")), this.destroy();
+		}, a.prototype.destroy = function() {
+			this._buffers && (this.writable = !1, this._reads = null, this._buffers = null, this.emit("close"));
+		}, a.prototype._processReadAllowingLess = function(e) {
+			this._reads.shift();
+			let t = this._buffers[0];
+			t.length > e.length ? (this._buffered -= e.length, this._buffers[0] = t.slice(e.length), e.func.call(this, t.slice(0, e.length))) : (this._buffered -= t.length, this._buffers.shift(), e.func.call(this, t));
+		}, a.prototype._processRead = function(e) {
+			this._reads.shift();
+			let t = 0, n = 0, r = Buffer.alloc(e.length);
+			for (; t < e.length;) {
+				let i = this._buffers[n++], a = Math.min(i.length, e.length - t);
+				i.copy(r, t, 0, a), t += a, a !== i.length && (this._buffers[--n] = i.slice(a));
+			}
+			n > 0 && this._buffers.splice(0, n), this._buffered -= e.length, e.func.call(this, r);
+		}, a.prototype._process = function() {
+			try {
+				for (; this._buffered > 0 && this._reads && this._reads.length > 0;) {
+					let e = this._reads[0];
+					if (e.allowLess) this._processReadAllowingLess(e);
+					else if (this._buffered >= e.length) this._processRead(e);
+					else break;
+				}
+				this._buffers && !this.writable && this._end();
+			} catch (e) {
+				this.emit("error", e);
+			}
+		};
+	}), en = m(function(e) {
+		var t = [
+			{
+				x: [0],
+				y: [0]
+			},
+			{
+				x: [4],
+				y: [0]
+			},
+			{
+				x: [0, 4],
+				y: [4]
+			},
+			{
+				x: [2, 6],
+				y: [0, 4]
+			},
+			{
+				x: [
+					0,
+					2,
+					4,
+					6
+				],
+				y: [2, 6]
+			},
+			{
+				x: [
+					1,
+					3,
+					5,
+					7
+				],
+				y: [
+					0,
+					2,
+					4,
+					6
+				]
+			},
+			{
+				x: [
+					0,
+					1,
+					2,
+					3,
+					4,
+					5,
+					6,
+					7
+				],
+				y: [
+					1,
+					3,
+					5,
+					7
+				]
+			}
+		];
+		e.getImagePasses = function(e, n) {
+			let r = [], i = e % 8, a = n % 8, o = (e - i) / 8, s = (n - a) / 8;
+			for (let e = 0; e < t.length; e++) {
+				let n = t[e], c = o * n.x.length, l = s * n.y.length;
+				for (let e = 0; e < n.x.length && n.x[e] < i; e++) c++;
+				for (let e = 0; e < n.y.length && n.y[e] < a; e++) l++;
+				c > 0 && l > 0 && r.push({
+					width: c,
+					height: l,
+					index: e
+				});
+			}
+			return r;
+		}, e.getInterlaceIterator = function(e) {
+			return function(n, r, i) {
+				let a = n % t[i].x.length, o = (n - a) / t[i].x.length * 8 + t[i].x[a], s = r % t[i].y.length, c = (r - s) / t[i].y.length * 8 + t[i].y[s];
+				return o * 4 + c * e * 4;
+			};
+		};
+	}), tn = m(function(e, t) {
+		t.exports = function(e, t, n) {
+			let r = e + t - n, i = Math.abs(r - e), a = Math.abs(r - t), o = Math.abs(r - n);
+			return i <= a && i <= o ? e : a <= o ? t : n;
+		};
+	}), nn = m(function(e, t) {
+		var n = en(), r = tn();
+		function i(e, t, n) {
+			let r = e * t;
+			return n !== 8 && (r = Math.ceil(r / (8 / n))), r;
+		}
+		var a = t.exports = function(e, t) {
+			let { width: r, height: a, interlace: o, bpp: s, depth: c } = e;
+			if (this.read = t.read, this.write = t.write, this.complete = t.complete, this._imageIndex = 0, this._images = [], o) {
+				let e = n.getImagePasses(r, a);
+				for (let t = 0; t < e.length; t++) this._images.push({
+					byteWidth: i(e[t].width, s, c),
+					height: e[t].height,
+					lineIndex: 0
+				});
+			} else this._images.push({
+				byteWidth: i(r, s, c),
+				height: a,
+				lineIndex: 0
+			});
+			this._xComparison = c === 8 ? s : c === 16 ? s * 2 : 1;
+		};
+		a.prototype.start = function() {
+			this.read(this._images[this._imageIndex].byteWidth + 1, this._reverseFilterLine.bind(this));
+		}, a.prototype._unFilterType1 = function(e, t, n) {
+			let r = this._xComparison, i = r - 1;
+			for (let a = 0; a < n; a++) {
+				let n = e[1 + a], o = a > i ? t[a - r] : 0;
+				t[a] = n + o;
+			}
+		}, a.prototype._unFilterType2 = function(e, t, n) {
+			let r = this._lastLine;
+			for (let i = 0; i < n; i++) {
+				let n = e[1 + i], a = r ? r[i] : 0;
+				t[i] = n + a;
+			}
+		}, a.prototype._unFilterType3 = function(e, t, n) {
+			let r = this._xComparison, i = r - 1, a = this._lastLine;
+			for (let o = 0; o < n; o++) {
+				let n = e[1 + o], s = a ? a[o] : 0, c = o > i ? t[o - r] : 0, l = Math.floor((c + s) / 2);
+				t[o] = n + l;
+			}
+		}, a.prototype._unFilterType4 = function(e, t, n) {
+			let i = this._xComparison, a = i - 1, o = this._lastLine;
+			for (let s = 0; s < n; s++) {
+				let n = e[1 + s], c = o ? o[s] : 0, l = r(s > a ? t[s - i] : 0, c, s > a && o ? o[s - i] : 0);
+				t[s] = n + l;
+			}
+		}, a.prototype._reverseFilterLine = function(e) {
+			let t = e[0], n, r = this._images[this._imageIndex], i = r.byteWidth;
+			if (t === 0) n = e.slice(1, i + 1);
+			else switch (n = Buffer.alloc(i), t) {
+				case 1:
+					this._unFilterType1(e, n, i);
+					break;
+				case 2:
+					this._unFilterType2(e, n, i);
+					break;
+				case 3:
+					this._unFilterType3(e, n, i);
+					break;
+				case 4:
+					this._unFilterType4(e, n, i);
+					break;
+				default: throw Error("Unrecognised filter type - " + t);
+			}
+			this.write(n), r.lineIndex++, r.lineIndex >= r.height ? (this._lastLine = null, this._imageIndex++, r = this._images[this._imageIndex]) : this._lastLine = n, r ? this.read(r.byteWidth + 1, this._reverseFilterLine.bind(this)) : (this._lastLine = null, this.complete());
+		};
+	}), rn = m(function(t, n) {
+		var r = e("util"), i = dt(), a = nn(), o = n.exports = function(e) {
+			i.call(this);
+			let t = [], n = this;
+			this._filter = new a(e, {
+				read: this.read.bind(this),
+				write: function(e) {
+					t.push(e);
+				},
+				complete: function() {
+					n.emit("complete", Buffer.concat(t));
+				}
+			}), this._filter.start();
+		};
+		r.inherits(o, i);
+	}), O = m(function(e, t) {
+		t.exports = {
+			PNG_SIGNATURE: [
+				137,
+				80,
+				78,
+				71,
+				13,
+				10,
+				26,
+				10
+			],
+			TYPE_IHDR: 0x49484452,
+			TYPE_IEND: 0x49454e44,
+			TYPE_IDAT: 0x49444154,
+			TYPE_PLTE: 0x504c5445,
+			TYPE_tRNS: 0x74524e53,
+			TYPE_gAMA: 0x67414d41,
+			COLORTYPE_GRAYSCALE: 0,
+			COLORTYPE_PALETTE: 1,
+			COLORTYPE_COLOR: 2,
+			COLORTYPE_ALPHA: 4,
+			COLORTYPE_PALETTE_COLOR: 3,
+			COLORTYPE_COLOR_ALPHA: 6,
+			COLORTYPE_TO_BPP_MAP: {
+				0: 1,
+				2: 3,
+				3: 1,
+				4: 2,
+				6: 4
+			},
+			GAMMA_DIVISION: 1e5
+		};
+	}), an = m(function(e, t) {
+		var n = [];
+		for (let e = 0; e < 256; e++) {
+			let t = e;
+			for (let e = 0; e < 8; e++) t & 1 ? t = 0xedb88320 ^ t >>> 1 : t >>>= 1;
+			n[e] = t;
+		}
+		var r = t.exports = function() {
+			this._crc = -1;
+		};
+		r.prototype.write = function(e) {
+			for (let t = 0; t < e.length; t++) this._crc = n[(this._crc ^ e[t]) & 255] ^ this._crc >>> 8;
+			return !0;
+		}, r.prototype.crc32 = function() {
+			return this._crc ^ -1;
+		}, r.crc32 = function(e) {
+			let t = -1;
+			for (let r = 0; r < e.length; r++) t = n[(t ^ e[r]) & 255] ^ t >>> 8;
+			return t ^ -1;
+		};
+	}), on = m(function(e, t) {
+		var n = O(), r = an(), i = t.exports = function(e, t) {
+			this._options = e, e.checkCRC = e.checkCRC !== !1, this._hasIHDR = !1, this._hasIEND = !1, this._emittedHeadersFinished = !1, this._palette = [], this._colorType = 0, this._chunks = {}, this._chunks[n.TYPE_IHDR] = this._handleIHDR.bind(this), this._chunks[n.TYPE_IEND] = this._handleIEND.bind(this), this._chunks[n.TYPE_IDAT] = this._handleIDAT.bind(this), this._chunks[n.TYPE_PLTE] = this._handlePLTE.bind(this), this._chunks[n.TYPE_tRNS] = this._handleTRNS.bind(this), this._chunks[n.TYPE_gAMA] = this._handleGAMA.bind(this), this.read = t.read, this.error = t.error, this.metadata = t.metadata, this.gamma = t.gamma, this.transColor = t.transColor, this.palette = t.palette, this.parsed = t.parsed, this.inflateData = t.inflateData, this.finished = t.finished, this.simpleTransparency = t.simpleTransparency, this.headersFinished = t.headersFinished || function() {};
+		};
+		i.prototype.start = function() {
+			this.read(n.PNG_SIGNATURE.length, this._parseSignature.bind(this));
+		}, i.prototype._parseSignature = function(e) {
+			let t = n.PNG_SIGNATURE;
+			for (let n = 0; n < t.length; n++) if (e[n] !== t[n]) {
+				this.error(Error("Invalid file signature"));
+				return;
+			}
+			this.read(8, this._parseChunkBegin.bind(this));
+		}, i.prototype._parseChunkBegin = function(e) {
+			let t = e.readUInt32BE(0), i = e.readUInt32BE(4), a = "";
+			for (let t = 4; t < 8; t++) a += String.fromCharCode(e[t]);
+			let o = !!(e[4] & 32);
+			if (!this._hasIHDR && i !== n.TYPE_IHDR) this.error(Error("Expected IHDR on beggining"));
+			else {
+				if (this._crc = new r(), this._crc.write(Buffer.from(a)), this._chunks[i]) return this._chunks[i](t);
+				o ? this.read(t + 4, this._skipChunk.bind(this)) : this.error(Error("Unsupported critical chunk type " + a));
+			}
+		}, i.prototype._skipChunk = function() {
+			this.read(8, this._parseChunkBegin.bind(this));
+		}, i.prototype._handleChunkEnd = function() {
+			this.read(4, this._parseChunkEnd.bind(this));
+		}, i.prototype._parseChunkEnd = function(e) {
+			let t = e.readInt32BE(0), n = this._crc.crc32();
+			this._options.checkCRC && n !== t ? this.error(Error("Crc error - " + t + " - " + n)) : this._hasIEND || this.read(8, this._parseChunkBegin.bind(this));
+		}, i.prototype._handleIHDR = function(e) {
+			this.read(e, this._parseIHDR.bind(this));
+		}, i.prototype._parseIHDR = function(e) {
+			this._crc.write(e);
+			let t = e.readUInt32BE(0), r = e.readUInt32BE(4), i = e[8], a = e[9], o = e[10], s = e[11], c = e[12];
+			if (i !== 8 && i !== 4 && i !== 2 && i !== 1 && i !== 16) {
+				this.error(Error("Unsupported bit depth " + i));
+				return;
+			}
+			if (!(a in n.COLORTYPE_TO_BPP_MAP)) {
+				this.error(Error("Unsupported color type"));
+				return;
+			}
+			if (o !== 0) {
+				this.error(Error("Unsupported compression method"));
+				return;
+			}
+			if (s !== 0) {
+				this.error(Error("Unsupported filter method"));
+				return;
+			}
+			if (c !== 0 && c !== 1) {
+				this.error(Error("Unsupported interlace method"));
+				return;
+			}
+			this._colorType = a;
+			let l = n.COLORTYPE_TO_BPP_MAP[this._colorType];
+			this._hasIHDR = !0, this.metadata({
+				width: t,
+				height: r,
+				depth: i,
+				interlace: !!c,
+				palette: !!(a & n.COLORTYPE_PALETTE),
+				color: !!(a & n.COLORTYPE_COLOR),
+				alpha: !!(a & n.COLORTYPE_ALPHA),
+				bpp: l,
+				colorType: a
+			}), this._handleChunkEnd();
+		}, i.prototype._handlePLTE = function(e) {
+			this.read(e, this._parsePLTE.bind(this));
+		}, i.prototype._parsePLTE = function(e) {
+			this._crc.write(e);
+			let t = Math.floor(e.length / 3);
+			for (let n = 0; n < t; n++) this._palette.push([
+				e[n * 3],
+				e[n * 3 + 1],
+				e[n * 3 + 2],
+				255
+			]);
+			this.palette(this._palette), this._handleChunkEnd();
+		}, i.prototype._handleTRNS = function(e) {
+			this.simpleTransparency(), this.read(e, this._parseTRNS.bind(this));
+		}, i.prototype._parseTRNS = function(e) {
+			if (this._crc.write(e), this._colorType === n.COLORTYPE_PALETTE_COLOR) {
+				if (this._palette.length === 0) {
+					this.error(Error("Transparency chunk must be after palette"));
+					return;
+				}
+				if (e.length > this._palette.length) {
+					this.error(Error("More transparent colors than palette size"));
+					return;
+				}
+				for (let t = 0; t < e.length; t++) this._palette[t][3] = e[t];
+				this.palette(this._palette);
+			}
+			this._colorType === n.COLORTYPE_GRAYSCALE && this.transColor([e.readUInt16BE(0)]), this._colorType === n.COLORTYPE_COLOR && this.transColor([
+				e.readUInt16BE(0),
+				e.readUInt16BE(2),
+				e.readUInt16BE(4)
+			]), this._handleChunkEnd();
+		}, i.prototype._handleGAMA = function(e) {
+			this.read(e, this._parseGAMA.bind(this));
+		}, i.prototype._parseGAMA = function(e) {
+			this._crc.write(e), this.gamma(e.readUInt32BE(0) / n.GAMMA_DIVISION), this._handleChunkEnd();
+		}, i.prototype._handleIDAT = function(e) {
+			this._emittedHeadersFinished || (this._emittedHeadersFinished = !0, this.headersFinished()), this.read(-e, this._parseIDAT.bind(this, e));
+		}, i.prototype._parseIDAT = function(e, t) {
+			if (this._crc.write(t), this._colorType === n.COLORTYPE_PALETTE_COLOR && this._palette.length === 0) throw Error("Expected palette not found");
+			this.inflateData(t);
+			let r = e - t.length;
+			r > 0 ? this._handleIDAT(r) : this._handleChunkEnd();
+		}, i.prototype._handleIEND = function(e) {
+			this.read(e, this._parseIEND.bind(this));
+		}, i.prototype._parseIEND = function(e) {
+			this._crc.write(e), this._hasIEND = !0, this._handleChunkEnd(), this.finished && this.finished();
+		};
+	}), sn = m(function(e) {
+		var t = en(), n = [
+			function() {},
+			function(e, t, n, r) {
+				if (r === t.length) throw Error("Ran out of data");
+				let i = t[r];
+				e[n] = i, e[n + 1] = i, e[n + 2] = i, e[n + 3] = 255;
+			},
+			function(e, t, n, r) {
+				if (r + 1 >= t.length) throw Error("Ran out of data");
+				let i = t[r];
+				e[n] = i, e[n + 1] = i, e[n + 2] = i, e[n + 3] = t[r + 1];
+			},
+			function(e, t, n, r) {
+				if (r + 2 >= t.length) throw Error("Ran out of data");
+				e[n] = t[r], e[n + 1] = t[r + 1], e[n + 2] = t[r + 2], e[n + 3] = 255;
+			},
+			function(e, t, n, r) {
+				if (r + 3 >= t.length) throw Error("Ran out of data");
+				e[n] = t[r], e[n + 1] = t[r + 1], e[n + 2] = t[r + 2], e[n + 3] = t[r + 3];
+			}
+		], r = [
+			function() {},
+			function(e, t, n, r) {
+				let i = t[0];
+				e[n] = i, e[n + 1] = i, e[n + 2] = i, e[n + 3] = r;
+			},
+			function(e, t, n) {
+				let r = t[0];
+				e[n] = r, e[n + 1] = r, e[n + 2] = r, e[n + 3] = t[1];
+			},
+			function(e, t, n, r) {
+				e[n] = t[0], e[n + 1] = t[1], e[n + 2] = t[2], e[n + 3] = r;
+			},
+			function(e, t, n) {
+				e[n] = t[0], e[n + 1] = t[1], e[n + 2] = t[2], e[n + 3] = t[3];
+			}
+		];
+		function i(e, t) {
+			let n = [], r = 0;
+			function i() {
+				if (r === e.length) throw Error("Ran out of data");
+				let i = e[r], a, o, s, c, l, u, d, f;
+				switch (r++, t) {
+					default: throw Error("unrecognised depth");
+					case 16:
+						d = e[r], r++, n.push((i << 8) + d);
+						break;
+					case 4:
+						d = i & 15, f = i >> 4, n.push(f, d);
+						break;
+					case 2:
+						l = i & 3, u = i >> 2 & 3, d = i >> 4 & 3, f = i >> 6 & 3, n.push(f, d, u, l);
+						break;
+					case 1: a = i & 1, o = i >> 1 & 1, s = i >> 2 & 1, c = i >> 3 & 1, l = i >> 4 & 1, u = i >> 5 & 1, d = i >> 6 & 1, f = i >> 7 & 1, n.push(f, d, u, l, c, s, o, a);
+				}
+			}
+			return {
+				get: function(e) {
+					for (; n.length < e;) i();
+					let t = n.slice(0, e);
+					return n = n.slice(e), t;
+				},
+				resetAfterLine: function() {
+					n.length = 0;
+				},
+				end: function() {
+					if (r !== e.length) throw Error("extra data found");
+				}
+			};
+		}
+		function a(e, t, r, i, a, o) {
+			let { width: s, height: c, index: l } = e;
+			for (let e = 0; e < c; e++) for (let c = 0; c < s; c++) {
+				let s = r(c, e, l);
+				n[i](t, a, s, o), o += i;
+			}
+			return o;
+		}
+		function o(e, t, n, i, a, o) {
+			let { width: s, height: c, index: l } = e;
+			for (let e = 0; e < c; e++) {
+				for (let c = 0; c < s; c++) {
+					let s = a.get(i), u = n(c, e, l);
+					r[i](t, s, u, o);
+				}
+				a.resetAfterLine();
+			}
+		}
+		e.dataToBitMap = function(e, n) {
+			let { width: r, height: s, depth: c, bpp: l, interlace: u } = n, d, f;
+			c !== 8 && (d = i(e, c)), f = c <= 8 ? Buffer.alloc(r * s * 4) : new Uint16Array(r * s * 4);
+			let p = 2 ** c - 1, m = 0, h, g;
+			if (u) h = t.getImagePasses(r, s), g = t.getInterlaceIterator(r, s);
+			else {
+				let e = 0;
+				g = function() {
+					let t = e;
+					return e += 4, t;
+				}, h = [{
+					width: r,
+					height: s
+				}];
+			}
+			for (let t = 0; t < h.length; t++) c === 8 ? m = a(h[t], f, g, l, e, m) : o(h[t], f, g, l, d, p);
+			if (c === 8) {
+				if (m !== e.length) throw Error("extra data found");
+			} else d.end();
+			return f;
+		};
+	}), cn = m(function(e, t) {
+		function n(e, t, n, r, i) {
+			let a = 0;
+			for (let o = 0; o < r; o++) for (let r = 0; r < n; r++) {
+				let n = i[e[a]];
+				if (!n) throw Error("index " + e[a] + " not in palette");
+				for (let e = 0; e < 4; e++) t[a + e] = n[e];
+				a += 4;
+			}
+		}
+		function r(e, t, n, r, i) {
+			let a = 0;
+			for (let o = 0; o < r; o++) for (let r = 0; r < n; r++) {
+				let n = !1;
+				if (i.length === 1 ? i[0] === e[a] && (n = !0) : i[0] === e[a] && i[1] === e[a + 1] && i[2] === e[a + 2] && (n = !0), n) for (let e = 0; e < 4; e++) t[a + e] = 0;
+				a += 4;
+			}
+		}
+		function i(e, t, n, r, i) {
+			let a = 2 ** i - 1, o = 0;
+			for (let i = 0; i < r; i++) for (let r = 0; r < n; r++) {
+				for (let n = 0; n < 4; n++) t[o + n] = Math.floor(e[o + n] * 255 / a + .5);
+				o += 4;
+			}
+		}
+		t.exports = function(e, t) {
+			let { depth: a, width: o, height: s, colorType: c, transColor: l, palette: u } = t, d = e;
+			return c === 3 ? n(e, d, o, s, u) : (l && r(e, d, o, s, l), a !== 8 && (a === 16 && (d = Buffer.alloc(o * s * 4)), i(e, d, o, s, a))), d;
+		};
+	}), ln = m(function(t, n) {
+		var r = e("util"), i = e("zlib"), a = dt(), o = rn(), s = on(), c = sn(), l = cn(), u = n.exports = function(e) {
+			a.call(this), this._parser = new s(e, {
+				read: this.read.bind(this),
+				error: this._handleError.bind(this),
+				metadata: this._handleMetaData.bind(this),
+				gamma: this.emit.bind(this, "gamma"),
+				palette: this._handlePalette.bind(this),
+				transColor: this._handleTransColor.bind(this),
+				finished: this._finished.bind(this),
+				inflateData: this._inflateData.bind(this),
+				simpleTransparency: this._simpleTransparency.bind(this),
+				headersFinished: this._headersFinished.bind(this)
+			}), this._options = e, this.writable = !0, this._parser.start();
+		};
+		r.inherits(u, a), u.prototype._handleError = function(e) {
+			this.emit("error", e), this.writable = !1, this.destroy(), this._inflate && this._inflate.destroy && this._inflate.destroy(), this._filter && (this._filter.destroy(), this._filter.on("error", function() {})), this.errord = !0;
+		}, u.prototype._inflateData = function(e) {
+			if (!this._inflate) {
+				if (this._bitmapInfo.interlace) this._inflate = i.createInflate(), this._inflate.on("error", this.emit.bind(this, "error")), this._filter.on("complete", this._complete.bind(this)), this._inflate.pipe(this._filter);
+				else {
+					let e = ((this._bitmapInfo.width * this._bitmapInfo.bpp * this._bitmapInfo.depth + 7 >> 3) + 1) * this._bitmapInfo.height, t = Math.max(e, i.Z_MIN_CHUNK);
+					this._inflate = i.createInflate({ chunkSize: t });
+					let n = e, r = this.emit.bind(this, "error");
+					this._inflate.on("error", function(e) {
+						n && r(e);
+					}), this._filter.on("complete", this._complete.bind(this));
+					let a = this._filter.write.bind(this._filter);
+					this._inflate.on("data", function(e) {
+						n && (e.length > n && (e = e.slice(0, n)), n -= e.length, a(e));
+					}), this._inflate.on("end", this._filter.end.bind(this._filter));
+				}
+			}
+			this._inflate.write(e);
+		}, u.prototype._handleMetaData = function(e) {
+			this._metaData = e, this._bitmapInfo = Object.create(e), this._filter = new o(this._bitmapInfo);
+		}, u.prototype._handleTransColor = function(e) {
+			this._bitmapInfo.transColor = e;
+		}, u.prototype._handlePalette = function(e) {
+			this._bitmapInfo.palette = e;
+		}, u.prototype._simpleTransparency = function() {
+			this._metaData.alpha = !0;
+		}, u.prototype._headersFinished = function() {
+			this.emit("metadata", this._metaData);
+		}, u.prototype._finished = function() {
+			this.errord || (this._inflate ? this._inflate.end() : this.emit("error", "No Inflate block"));
+		}, u.prototype._complete = function(e) {
+			if (this.errord) return;
+			let t;
+			try {
+				let n = c.dataToBitMap(e, this._bitmapInfo);
+				t = l(n, this._bitmapInfo), n = null;
+			} catch (e) {
+				this._handleError(e);
+				return;
+			}
+			this.emit("parsed", t);
+		};
+	}), un = m(function(e, t) {
+		var n = O();
+		t.exports = function(e, t, r, i) {
+			let a = [n.COLORTYPE_COLOR_ALPHA, n.COLORTYPE_ALPHA].indexOf(i.colorType) !== -1;
+			if (i.colorType === i.inputColorType) {
+				let t = function() {
+					let e = /* @__PURE__ */ new ArrayBuffer(2);
+					return new DataView(e).setInt16(0, 256, !0), new Int16Array(e)[0] !== 256;
+				}();
+				if (i.bitDepth === 8 || i.bitDepth === 16 && t) return e;
+			}
+			let o = i.bitDepth === 16 ? new Uint16Array(e.buffer) : e, s = 255, c = n.COLORTYPE_TO_BPP_MAP[i.inputColorType];
+			c === 4 && !i.inputHasAlpha && (c = 3);
+			let l = n.COLORTYPE_TO_BPP_MAP[i.colorType];
+			i.bitDepth === 16 && (s = 65535, l *= 2);
+			let u = Buffer.alloc(t * r * l), d = 0, f = 0, p = i.bgColor || {};
+			p.red === void 0 && (p.red = s), p.green === void 0 && (p.green = s), p.blue === void 0 && (p.blue = s);
+			function m() {
+				let e, t, r, c = s;
+				switch (i.inputColorType) {
+					case n.COLORTYPE_COLOR_ALPHA:
+						c = o[d + 3], e = o[d], t = o[d + 1], r = o[d + 2];
+						break;
+					case n.COLORTYPE_COLOR:
+						e = o[d], t = o[d + 1], r = o[d + 2];
+						break;
+					case n.COLORTYPE_ALPHA:
+						c = o[d + 1], t = e = o[d], r = e;
+						break;
+					case n.COLORTYPE_GRAYSCALE:
+						t = e = o[d], r = e;
+						break;
+					default: throw Error("input color type:" + i.inputColorType + " is not supported at present");
+				}
+				return i.inputHasAlpha && (a || (c /= s, e = Math.min(Math.max(Math.round((1 - c) * p.red + c * e), 0), s), t = Math.min(Math.max(Math.round((1 - c) * p.green + c * t), 0), s), r = Math.min(Math.max(Math.round((1 - c) * p.blue + c * r), 0), s))), {
+					red: e,
+					green: t,
+					blue: r,
+					alpha: c
+				};
+			}
+			for (let e = 0; e < r; e++) for (let e = 0; e < t; e++) {
+				let e = m(o, d);
+				switch (i.colorType) {
+					case n.COLORTYPE_COLOR_ALPHA:
+					case n.COLORTYPE_COLOR:
+						i.bitDepth === 8 ? (u[f] = e.red, u[f + 1] = e.green, u[f + 2] = e.blue, a && (u[f + 3] = e.alpha)) : (u.writeUInt16BE(e.red, f), u.writeUInt16BE(e.green, f + 2), u.writeUInt16BE(e.blue, f + 4), a && u.writeUInt16BE(e.alpha, f + 6));
+						break;
+					case n.COLORTYPE_ALPHA:
+					case n.COLORTYPE_GRAYSCALE: {
+						let t = (e.red + e.green + e.blue) / 3;
+						i.bitDepth === 8 ? (u[f] = t, a && (u[f + 1] = e.alpha)) : (u.writeUInt16BE(t, f), a && u.writeUInt16BE(e.alpha, f + 2));
+						break;
+					}
+					default: throw Error("unrecognised color Type " + i.colorType);
+				}
+				d += c, f += l;
+			}
+			return u;
+		};
+	}), dn = m(function(e, t) {
+		var n = tn(), r = {
+			0: function(e, t, n, r, i) {
+				for (let a = 0; a < n; a++) r[i + a] = e[t + a];
+			},
+			1: function(e, t, n, r, i, a) {
+				for (let o = 0; o < n; o++) {
+					let n = o >= a ? e[t + o - a] : 0, s = e[t + o] - n;
+					r[i + o] = s;
+				}
+			},
+			2: function(e, t, n, r, i) {
+				for (let a = 0; a < n; a++) {
+					let o = t > 0 ? e[t + a - n] : 0, s = e[t + a] - o;
+					r[i + a] = s;
+				}
+			},
+			3: function(e, t, n, r, i, a) {
+				for (let o = 0; o < n; o++) {
+					let s = o >= a ? e[t + o - a] : 0, c = t > 0 ? e[t + o - n] : 0, l = e[t + o] - (s + c >> 1);
+					r[i + o] = l;
+				}
+			},
+			4: function(e, t, r, i, a, o) {
+				for (let s = 0; s < r; s++) {
+					let c = s >= o ? e[t + s - o] : 0, l = t > 0 ? e[t + s - r] : 0, u = t > 0 && s >= o ? e[t + s - (r + o)] : 0, d = e[t + s] - n(c, l, u);
+					i[a + s] = d;
+				}
+			}
+		}, i = {
+			0: function(e, t, n) {
+				let r = 0, i = t + n;
+				for (let n = t; n < i; n++) r += Math.abs(e[n]);
+				return r;
+			},
+			1: function(e, t, n, r) {
+				let i = 0;
+				for (let a = 0; a < n; a++) {
+					let n = a >= r ? e[t + a - r] : 0, o = e[t + a] - n;
+					i += Math.abs(o);
+				}
+				return i;
+			},
+			2: function(e, t, n) {
+				let r = 0, i = t + n;
+				for (let a = t; a < i; a++) {
+					let i = t > 0 ? e[a - n] : 0, o = e[a] - i;
+					r += Math.abs(o);
+				}
+				return r;
+			},
+			3: function(e, t, n, r) {
+				let i = 0;
+				for (let a = 0; a < n; a++) {
+					let o = a >= r ? e[t + a - r] : 0, s = t > 0 ? e[t + a - n] : 0, c = e[t + a] - (o + s >> 1);
+					i += Math.abs(c);
+				}
+				return i;
+			},
+			4: function(e, t, r, i) {
+				let a = 0;
+				for (let o = 0; o < r; o++) {
+					let s = o >= i ? e[t + o - i] : 0, c = t > 0 ? e[t + o - r] : 0, l = t > 0 && o >= i ? e[t + o - (r + i)] : 0, u = e[t + o] - n(s, c, l);
+					a += Math.abs(u);
+				}
+				return a;
+			}
+		};
+		t.exports = function(e, t, n, a, o) {
+			let s;
+			if (!("filterType" in a) || a.filterType === -1) s = [
+				0,
+				1,
+				2,
+				3,
+				4
+			];
+			else if (typeof a.filterType == "number") s = [a.filterType];
+			else throw Error("unrecognised filter types");
+			a.bitDepth === 16 && (o *= 2);
+			let c = t * o, l = 0, u = 0, d = Buffer.alloc((c + 1) * n), f = s[0];
+			for (let t = 0; t < n; t++) {
+				if (s.length > 1) {
+					let t = 1 / 0;
+					for (let n = 0; n < s.length; n++) {
+						let r = i[s[n]](e, u, c, o);
+						r < t && (f = s[n], t = r);
+					}
+				}
+				d[l] = f, l++, r[f](e, u, c, d, l, o), l += c, u += c;
+			}
+			return d;
+		};
+	}), er = m(function(t, n) {
+		var r = O(), i = an(), a = un(), o = dn(), s = e("zlib"), c = n.exports = function(e) {
+			if (this._options = e, e.deflateChunkSize = e.deflateChunkSize || 32768, e.deflateLevel = e.deflateLevel == null ? 9 : e.deflateLevel, e.deflateStrategy = e.deflateStrategy == null ? 3 : e.deflateStrategy, e.inputHasAlpha = e.inputHasAlpha == null || e.inputHasAlpha, e.deflateFactory = e.deflateFactory || s.createDeflate, e.bitDepth = e.bitDepth || 8, e.colorType = typeof e.colorType == "number" ? e.colorType : r.COLORTYPE_COLOR_ALPHA, e.inputColorType = typeof e.inputColorType == "number" ? e.inputColorType : r.COLORTYPE_COLOR_ALPHA, [
+				r.COLORTYPE_GRAYSCALE,
+				r.COLORTYPE_COLOR,
+				r.COLORTYPE_COLOR_ALPHA,
+				r.COLORTYPE_ALPHA
+			].indexOf(e.colorType) === -1) throw Error("option color type:" + e.colorType + " is not supported at present");
+			if ([
+				r.COLORTYPE_GRAYSCALE,
+				r.COLORTYPE_COLOR,
+				r.COLORTYPE_COLOR_ALPHA,
+				r.COLORTYPE_ALPHA
+			].indexOf(e.inputColorType) === -1) throw Error("option input color type:" + e.inputColorType + " is not supported at present");
+			if (e.bitDepth !== 8 && e.bitDepth !== 16) throw Error("option bit depth:" + e.bitDepth + " is not supported at present");
+		};
+		c.prototype.getDeflateOptions = function() {
+			return {
+				chunkSize: this._options.deflateChunkSize,
+				level: this._options.deflateLevel,
+				strategy: this._options.deflateStrategy
+			};
+		}, c.prototype.createDeflate = function() {
+			return this._options.deflateFactory(this.getDeflateOptions());
+		}, c.prototype.filterData = function(e, t, n) {
+			let i = a(e, t, n, this._options), s = r.COLORTYPE_TO_BPP_MAP[this._options.colorType];
+			return o(i, t, n, this._options, s);
+		}, c.prototype._packChunk = function(e, t) {
+			let n = t ? t.length : 0, r = Buffer.alloc(n + 12);
+			return r.writeUInt32BE(n, 0), r.writeUInt32BE(e, 4), t && t.copy(r, 8), r.writeInt32BE(i.crc32(r.slice(4, r.length - 4)), r.length - 4), r;
+		}, c.prototype.packGAMA = function(e) {
+			let t = Buffer.alloc(4);
+			return t.writeUInt32BE(Math.floor(e * r.GAMMA_DIVISION), 0), this._packChunk(r.TYPE_gAMA, t);
+		}, c.prototype.packIHDR = function(e, t) {
+			let n = Buffer.alloc(13);
+			return n.writeUInt32BE(e, 0), n.writeUInt32BE(t, 4), n[8] = this._options.bitDepth, n[9] = this._options.colorType, n[10] = 0, n[11] = 0, n[12] = 0, this._packChunk(r.TYPE_IHDR, n);
+		}, c.prototype.packIDAT = function(e) {
+			return this._packChunk(r.TYPE_IDAT, e);
+		}, c.prototype.packIEND = function() {
+			return this._packChunk(r.TYPE_IEND, null);
+		};
+	}), tr = m(function(t, n) {
+		var r = e("util"), i = e("stream"), a = O(), o = er(), s = n.exports = function(e) {
+			i.call(this);
+			let t = e || {};
+			this._packer = new o(t), this._deflate = this._packer.createDeflate(), this.readable = !0;
+		};
+		r.inherits(s, i), s.prototype.pack = function(e, t, n, r) {
+			this.emit("data", Buffer.from(a.PNG_SIGNATURE)), this.emit("data", this._packer.packIHDR(t, n)), r && this.emit("data", this._packer.packGAMA(r));
+			let i = this._packer.filterData(e, t, n);
+			this._deflate.on("error", this.emit.bind(this, "error")), this._deflate.on("data", function(e) {
+				this.emit("data", this._packer.packIDAT(e));
+			}.bind(this)), this._deflate.on("end", function() {
+				this.emit("data", this._packer.packIEND()), this.emit("end");
+			}.bind(this)), this._deflate.end(i);
+		};
+	}), nr = m(function(t, n) {
+		var r = e("assert").ok, i = e("zlib"), a = e("util"), o = e("buffer").kMaxLength;
+		function s(e) {
+			if (!(this instanceof s)) return new s(e);
+			e && e.chunkSize < i.Z_MIN_CHUNK && (e.chunkSize = i.Z_MIN_CHUNK), i.Inflate.call(this, e), this._offset = this._offset === void 0 ? this._outOffset : this._offset, this._buffer = this._buffer || this._outBuffer, e && e.maxLength != null && (this._maxLength = e.maxLength);
+		}
+		function c(e, t) {
+			t && process.nextTick(t), e._handle &&= (e._handle.close(), null);
+		}
+		s.prototype._processChunk = function(e, t, n) {
+			if (typeof n == "function") return i.Inflate._processChunk.call(this, e, t, n);
+			let a = this, s = e && e.length, l = this._chunkSize - this._offset, u = this._maxLength, d = 0, f = [], p = 0, m, h;
+			this.on("error", function(e) {
+				m = e;
+			});
+			function g(e, t) {
+				if (a._hadError) return;
+				let n = l - t;
+				if (r(n >= 0, "have should not go down"), n > 0) {
+					let e = a._buffer.slice(a._offset, a._offset + n);
+					if (a._offset += n, e.length > u && (e = e.slice(0, u)), f.push(e), p += e.length, (u -= e.length) === 0) return !1;
+				}
+				return (t === 0 || a._offset >= a._chunkSize) && (l = a._chunkSize, a._offset = 0, a._buffer = Buffer.allocUnsafe(a._chunkSize)), t === 0 && (d += s - e, s = e, !0);
+			}
+			r(this._handle, "zlib binding closed");
+			do
+				h = this._handle.writeSync(t, e, d, s, this._buffer, this._offset, l), h ||= this._writeState;
+			while (!this._hadError && g(h[0], h[1]));
+			if (this._hadError) throw m;
+			if (p >= o) throw c(this), RangeError("Cannot create final Buffer. It would be larger than 0x" + o.toString(16) + " bytes");
+			let _ = Buffer.concat(f, p);
+			return c(this), _;
+		}, a.inherits(s, i.Inflate);
+		function l(e, t) {
+			if (typeof t == "string" && (t = Buffer.from(t)), !(t instanceof Buffer)) throw TypeError("Not a string or buffer");
+			let n = e._finishFlushFlag;
+			return n ??= i.Z_FINISH, e._processChunk(t, n);
+		}
+		function u(e, t) {
+			return l(new s(t), e);
+		}
+		n.exports = t = u, t.Inflate = s, t.createInflate = function(e) {
+			return new s(e);
+		}, t.inflateSync = u;
+	}), rr = m(function(e, t) {
+		var n = t.exports = function(e) {
+			this._buffer = e, this._reads = [];
+		};
+		n.prototype.read = function(e, t) {
+			this._reads.push({
+				length: Math.abs(e),
+				allowLess: e < 0,
+				func: t
+			});
+		}, n.prototype.process = function() {
+			for (; this._reads.length > 0 && this._buffer.length;) {
+				let e = this._reads[0];
+				if (this._buffer.length && (this._buffer.length >= e.length || e.allowLess)) {
+					this._reads.shift();
+					let t = this._buffer;
+					this._buffer = t.slice(e.length), e.func.call(this, t.slice(0, e.length));
+				} else break;
+			}
+			if (this._reads.length > 0) return /* @__PURE__ */ Error("There are some read requests waitng on finished stream");
+			if (this._buffer.length > 0) return /* @__PURE__ */ Error("unrecognised content at end of stream");
+		};
+	}), ir = m(function(e) {
+		var t = rr(), n = nn();
+		e.process = function(e, r) {
+			let i = [], a = new t(e);
+			return new n(r, {
+				read: a.read.bind(a),
+				write: function(e) {
+					i.push(e);
+				},
+				complete: function() {}
+			}).start(), a.process(), Buffer.concat(i);
+		};
+	}), ar = m(function(t, n) {
+		var r = !0, i = e("zlib"), a = nr();
+		i.deflateSync || (r = !1);
+		var o = rr(), s = ir(), c = on(), l = sn(), u = cn();
+		n.exports = function(e, t) {
+			if (!r) throw Error("To use the sync capability of this library in old node versions, please pin pngjs to v2.3.0");
+			let n, d, f, p = [], m = new o(e);
+			if (new c(t, {
+				read: m.read.bind(m),
+				error: function(e) {
+					n = e;
+				},
+				metadata: function(e) {
+					d = e;
+				},
+				gamma: function(e) {
+					f = e;
+				},
+				palette: function(e) {
+					d.palette = e;
+				},
+				transColor: function(e) {
+					d.transColor = e;
+				},
+				inflateData: function(e) {
+					p.push(e);
+				},
+				simpleTransparency: function() {
+					d.alpha = !0;
+				}
+			}).start(), m.process(), n) throw n;
+			let h = Buffer.concat(p), g;
+			if (p.length = 0, d.interlace) g = i.inflateSync(h);
+			else {
+				let e = ((d.width * d.bpp * d.depth + 7 >> 3) + 1) * d.height;
+				g = a(h, {
+					chunkSize: e,
+					maxLength: e
+				});
+			}
+			if (h = null, !g || !g.length) throw Error("bad png - invalid inflate data response");
+			let _ = s.process(g, d);
+			h = null;
+			let v = l.dataToBitMap(_, d);
+			_ = null;
+			let y = u(v, d);
+			return d.data = y, d.gamma = f || 0, d;
+		};
+	}), or = m(function(t, n) {
+		var r = !0, i = e("zlib");
+		i.deflateSync || (r = !1);
+		var a = O(), o = er();
+		n.exports = function(e, t) {
+			if (!r) throw Error("To use the sync capability of this library in old node versions, please pin pngjs to v2.3.0");
+			let n = new o(t || {}), s = [];
+			s.push(Buffer.from(a.PNG_SIGNATURE)), s.push(n.packIHDR(e.width, e.height)), e.gamma && s.push(n.packGAMA(e.gamma));
+			let c = n.filterData(e.data, e.width, e.height), l = i.deflateSync(c, n.getDeflateOptions());
+			if (c = null, !l || !l.length) throw Error("bad png - invalid compressed data response");
+			return s.push(n.packIDAT(l)), s.push(n.packIEND()), Buffer.concat(s);
+		};
+	}), sr = m(function(e) {
+		var t = ar(), n = or();
+		e.read = function(e, n) {
+			return t(e, n || {});
+		}, e.write = function(e, t) {
+			return n(e, t);
+		};
+	}), cr = m(function(t) {
+		var n = e("util"), r = e("stream"), i = ln(), a = tr(), o = sr(), s = t.PNG = function(e) {
+			r.call(this), e ||= {}, this.width = e.width | 0, this.height = e.height | 0, this.data = this.width > 0 && this.height > 0 ? Buffer.alloc(4 * this.width * this.height) : null, e.fill && this.data && this.data.fill(0), this.gamma = 0, this.readable = this.writable = !0, this._parser = new i(e), this._parser.on("error", this.emit.bind(this, "error")), this._parser.on("close", this._handleClose.bind(this)), this._parser.on("metadata", this._metadata.bind(this)), this._parser.on("gamma", this._gamma.bind(this)), this._parser.on("parsed", function(e) {
+				this.data = e, this.emit("parsed", e);
+			}.bind(this)), this._packer = new a(e), this._packer.on("data", this.emit.bind(this, "data")), this._packer.on("end", this.emit.bind(this, "end")), this._parser.on("close", this._handleClose.bind(this)), this._packer.on("error", this.emit.bind(this, "error"));
+		};
+		n.inherits(s, r), s.sync = o, s.prototype.pack = function() {
+			return !this.data || !this.data.length ? (this.emit("error", "No data provided"), this) : (process.nextTick(function() {
+				this._packer.pack(this.data, this.width, this.height, this.gamma);
+			}.bind(this)), this);
+		}, s.prototype.parse = function(e, t) {
+			if (t) {
+				let e, n;
+				e = function(e) {
+					this.removeListener("error", n), this.data = e, t(null, this);
+				}.bind(this), n = function(n) {
+					this.removeListener("parsed", e), t(n, null);
+				}.bind(this), this.once("parsed", e), this.once("error", n);
+			}
+			return this.end(e), this;
+		}, s.prototype.write = function(e) {
+			return this._parser.write(e), !0;
+		}, s.prototype.end = function(e) {
+			this._parser.end(e);
+		}, s.prototype._metadata = function(e) {
+			this.width = e.width, this.height = e.height, this.emit("metadata", e);
+		}, s.prototype._gamma = function(e) {
+			this.gamma = e;
+		}, s.prototype._handleClose = function() {
+			!this._parser.writable && !this._packer.readable && this.emit("close");
+		}, s.bitblt = function(e, t, n, r, i, a, o, s) {
+			if (n |= 0, r |= 0, i |= 0, a |= 0, o |= 0, s |= 0, n > e.width || r > e.height || n + i > e.width || r + a > e.height) throw Error("bitblt reading outside image");
+			if (o > t.width || s > t.height || o + i > t.width || s + a > t.height) throw Error("bitblt writing outside image");
+			for (let c = 0; c < a; c++) e.data.copy(t.data, (s + c) * t.width + o << 2, (r + c) * e.width + n << 2, (r + c) * e.width + n + i << 2);
+		}, s.prototype.bitblt = function(e, t, n, r, i, a, o) {
+			return s.bitblt(this, e, t, n, r, i, a, o), this;
+		}, s.adjustGamma = function(e) {
+			if (e.gamma) {
+				for (let t = 0; t < e.height; t++) for (let n = 0; n < e.width; n++) {
+					let r = e.width * t + n << 2;
+					for (let t = 0; t < 3; t++) {
+						let n = e.data[r + t] / 255;
+						n **= .45454545454545453 / e.gamma, e.data[r + t] = Math.round(n * 255);
+					}
+				}
+				e.gamma = 0;
+			}
+		}, s.prototype.adjustGamma = function() {
+			s.adjustGamma(this);
+		};
+	}), k = m(function(e) {
+		function t(e) {
+			if (typeof e == "number" && (e = e.toString()), typeof e != "string") throw Error("Color should be defined as hex string");
+			let t = e.slice().replace("#", "").split("");
+			if (t.length < 3 || t.length === 5 || t.length > 8) throw Error("Invalid hex color: " + e);
+			(t.length === 3 || t.length === 4) && (t = Array.prototype.concat.apply([], t.map(function(e) {
+				return [e, e];
+			}))), t.length === 6 && t.push("F", "F");
+			let n = parseInt(t.join(""), 16);
+			return {
+				r: n >> 24 & 255,
+				g: n >> 16 & 255,
+				b: n >> 8 & 255,
+				a: n & 255,
+				hex: "#" + t.slice(0, 6).join("")
+			};
+		}
+		e.getOptions = function(e) {
+			(e ||= {}).color || (e.color = {});
+			let n = typeof e.margin > "u" || e.margin === null || e.margin < 0 ? 4 : e.margin, r = e.width && e.width >= 21 ? e.width : void 0, i = e.scale || 4;
+			return {
+				width: r,
+				scale: r ? 4 : i,
+				margin: n,
+				color: {
+					dark: t(e.color.dark || "#000000ff"),
+					light: t(e.color.light || "#ffffffff")
+				},
+				type: e.type,
+				rendererOpts: e.rendererOpts || {}
+			};
+		}, e.getScale = function(e, t) {
+			return t.width && t.width >= e + t.margin * 2 ? t.width / (e + t.margin * 2) : t.scale;
+		}, e.getImageWidth = function(t, n) {
+			let r = e.getScale(t, n);
+			return Math.floor((t + n.margin * 2) * r);
+		}, e.qrToImageData = function(t, n, r) {
+			let i = n.modules.size, a = n.modules.data, o = e.getScale(i, r), s = Math.floor((i + r.margin * 2) * o), c = r.margin * o, l = [r.color.light, r.color.dark];
+			for (let e = 0; e < s; e++) for (let n = 0; n < s; n++) {
+				let u = (e * s + n) * 4, d = r.color.light;
+				if (e >= c && n >= c && e < s - c && n < s - c) {
+					let t = Math.floor((e - c) / o), r = Math.floor((n - c) / o);
+					d = l[+!!a[t * i + r]];
+				}
+				t[u++] = d.r, t[u++] = d.g, t[u++] = d.b, t[u] = d.a;
+			}
+		};
+	}), lr = m(function(t) {
+		var n = e("fs"), r = cr().PNG, i = k();
+		t.render = function(e, t) {
+			let n = i.getOptions(t), a = n.rendererOpts, o = i.getImageWidth(e.modules.size, n);
+			a.width = o, a.height = o;
+			let s = new r(a);
+			return i.qrToImageData(s.data, e, n), s;
+		}, t.renderToDataURL = function(e, n, r) {
+			typeof r > "u" && (r = n, n = void 0), t.renderToBuffer(e, n, function(e, t) {
+				e && r(e);
+				let n = "data:image/png;base64,";
+				n += t.toString("base64"), r(null, n);
+			});
+		}, t.renderToBuffer = function(e, n, r) {
+			typeof r > "u" && (r = n, n = void 0);
+			let i = t.render(e, n), a = [];
+			i.on("error", r), i.on("data", function(e) {
+				a.push(e);
+			}), i.on("end", function() {
+				r(null, Buffer.concat(a));
+			}), i.pack();
+		}, t.renderToFile = function(e, r, i, a) {
+			typeof a > "u" && (a = i, i = void 0);
+			let o = !1, s = (...e) => {
+				o || (o = !0, a.apply(null, e));
+			}, c = n.createWriteStream(e);
+			c.on("error", s), c.on("close", s), t.renderToFileStream(c, r, i);
+		}, t.renderToFileStream = function(e, n, r) {
+			t.render(n, r).pack().pipe(e);
+		};
+	}), ur = m(function(t) {
+		var n = k(), r = {
+			WW: " ",
+			WB: "▄",
+			BB: "█",
+			BW: "▀"
+		}, i = {
+			BB: " ",
+			BW: "▄",
+			WW: "█",
+			WB: "▀"
+		};
+		function a(e, t, n) {
+			return e && t ? n.BB : e && !t ? n.BW : !e && t ? n.WB : n.WW;
+		}
+		t.render = function(e, t, o) {
+			let s = n.getOptions(t), c = r;
+			(s.color.dark.hex === "#ffffff" || s.color.light.hex === "#000000") && (c = i);
+			let l = e.modules.size, u = e.modules.data, d = "", f = Array(l + s.margin * 2 + 1).join(c.WW);
+			f = Array(s.margin / 2 + 1).join(f + "\n");
+			let p = Array(s.margin + 1).join(c.WW);
+			d += f;
+			for (let e = 0; e < l; e += 2) {
+				d += p;
+				for (let t = 0; t < l; t++) {
+					let n = u[e * l + t], r = u[(e + 1) * l + t];
+					d += a(n, r, c);
+				}
+				d += p + "\n";
+			}
+			return d += f.slice(0, -1), typeof o == "function" && o(null, d), d;
+		}, t.renderToFile = function(n, r, i, a) {
+			typeof a > "u" && (a = i, i = void 0);
+			let o = e("fs"), s = t.render(r, i);
+			o.writeFile(n, s, a);
+		};
+	}), dr = m(function(e) {
+		e.render = function(e, t, n) {
+			let r = e.modules.size, i = e.modules.data, a = "", o = Array(r + 3).join("\x1B[47m  \x1B[0m");
+			a += o + "\n";
+			for (let e = 0; e < r; ++e) {
+				a += "\x1B[47m  \x1B[0m";
+				for (let t = 0; t < r; t++) a += i[e * r + t] ? "\x1B[40m  \x1B[0m" : "\x1B[47m  \x1B[0m";
+				a += "\x1B[47m  \x1B[0m\n";
+			}
+			return a += o + "\n", typeof n == "function" && n(null, a), a;
+		};
+	}), ei = m(function(e) {
+		var t = function(e, t, n) {
+			return {
+				"00": "\x1B[0m " + e,
+				"01": "\x1B[0m" + t + "▄" + e,
+				"02": "\x1B[0m" + n + "▄" + e,
+				10: "\x1B[0m" + t + "▀" + e,
+				11: " ",
+				12: "▄",
+				20: "\x1B[0m" + n + "▀" + e,
+				21: "▀",
+				22: "█"
+			};
+		}, n = function(e, t, n, r) {
+			let i = t + 1;
+			return n >= i || r >= i || r < -1 || n < -1 ? "0" : n >= t || r >= t || r < 0 || n < 0 ? "1" : e[r * t + n] ? "2" : "1";
+		}, r = function(e, t, r, i) {
+			return n(e, t, r, i) + n(e, t, r, i + 1);
+		};
+		e.render = function(e, n, i) {
+			let a = e.modules.size, o = e.modules.data, s = !!(n && n.inverse), c = n && n.inverse ? "\x1B[40m\x1B[37m" : "\x1B[47m\x1B[30m", l = t(c, s ? "\x1B[30m" : "\x1B[37m", s ? "\x1B[37m" : "\x1B[30m"), u = "\x1B[0m\n" + c, d = c;
+			for (let e = -1; e < a + 1; e += 2) {
+				for (let t = -1; t < a; t++) d += l[r(o, a, t, e)];
+				d += l[r(o, a, a, e)] + u;
+			}
+			return d += "\x1B[0m", typeof i == "function" && i(null, d), d;
+		};
+	}), ti = m(function(e) {
+		var t = dr(), n = ei();
+		e.render = function(e, r, i) {
+			return r && r.small ? n.render(e, r, i) : t.render(e, r, i);
+		};
+	}), ni = m(function(e) {
+		var t = k();
+		function n(e, t) {
+			let n = e.a / 255, r = t + "=\"" + e.hex + "\"";
+			return n < 1 ? r + " " + t + "-opacity=\"" + n.toFixed(2).slice(1) + "\"" : r;
+		}
+		function r(e, t, n) {
+			let r = e + t;
+			return typeof n < "u" && (r += " " + n), r;
+		}
+		function i(e, t, n) {
+			let i = "", a = 0, o = !1, s = 0;
+			for (let c = 0; c < e.length; c++) {
+				let l = Math.floor(c % t), u = Math.floor(c / t);
+				!l && !o && (o = !0), e[c] ? (s++, c > 0 && l > 0 && e[c - 1] || (i += o ? r("M", l + n, .5 + u + n) : r("m", a, 0), a = 0, o = !1), l + 1 < t && e[c + 1] || (i += r("h", s), s = 0)) : a++;
+			}
+			return i;
+		}
+		e.render = function(e, r, a) {
+			let o = t.getOptions(r), s = e.modules.size, c = e.modules.data, l = s + o.margin * 2, u = o.color.light.a ? "<path " + n(o.color.light, "fill") + " d=\"M0 0h" + l + "v" + l + "H0z\"/>" : "", d = "<path " + n(o.color.dark, "stroke") + " d=\"" + i(c, s, o.margin) + "\"/>", f = "viewBox=\"0 0 " + l + " " + l + "\"", p = "<svg xmlns=\"http://www.w3.org/2000/svg\" " + (o.width ? "width=\"" + o.width + "\" height=\"" + o.width + "\" " : "") + f + " shape-rendering=\"crispEdges\">" + u + d + "</svg>\n";
+			return typeof a == "function" && a(null, p), p;
+		};
+	}), ri = m(function(t) {
+		t.render = ni().render, t.renderToFile = function(n, r, i, a) {
+			typeof a > "u" && (a = i, i = void 0);
+			let o = e("fs"), s = "<?xml version=\"1.0\" encoding=\"utf-8\"?><!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">" + t.render(r, i);
+			o.writeFile(n, s, a);
+		};
+	}), ii = m(function(e) {
+		var t = k();
+		e.render = function(e, n, r) {
+			let i = r, a = n;
+			typeof i < "u" || n && n.getContext || (i = n, n = void 0), n || (a = function() {
+				try {
+					return document.createElement("canvas");
+				} catch {
+					throw Error("You need to specify a canvas element");
+				}
+			}()), i = t.getOptions(i);
+			let o = t.getImageWidth(e.modules.size, i), s = a.getContext("2d"), c = s.createImageData(o, o);
+			return t.qrToImageData(c.data, e, i), function(e, t, n) {
+				e.clearRect(0, 0, t.width, t.height), t.style ||= {}, t.height = n, t.width = n, t.style.height = n + "px", t.style.width = n + "px";
+			}(s, a, o), s.putImageData(c, 0, 0), a;
+		}, e.renderToDataURL = function(t, n, r) {
+			let i = r;
+			typeof i < "u" || n && n.getContext || (i = n, n = void 0), i ||= {};
+			let a = e.render(t, n, i), o = i.type || "image/png", s = i.rendererOpts || {};
+			return a.toDataURL(o, s.quality);
+		};
+	}), ai = m(function(e) {
+		var t = ne(), n = ut(), r = ii(), i = ni();
+		function a(e, r, i, a, o) {
+			let s = [].slice.call(arguments, 1), c = s.length, l = typeof s[c - 1] == "function";
+			if (!l && !t()) throw Error("Callback required as last argument");
+			if (l) {
+				if (c < 2) throw Error("Too few arguments provided");
+				c === 2 ? (o = i, i = r, r = a = void 0) : c === 3 && (r.getContext && typeof o > "u" ? (o = a, a = void 0) : (o = a, a = i, i = r, r = void 0));
+			} else {
+				if (c < 1) throw Error("Too few arguments provided");
+				return c === 1 ? (i = r, r = a = void 0) : c === 2 && !r.getContext && (a = i, i = r, r = void 0), new Promise(function(t, o) {
+					try {
+						t(e(n.create(i, a), r, a));
+					} catch (e) {
+						o(e);
+					}
+				});
+			}
+			try {
+				let t = n.create(i, a);
+				o(null, e(t, r, a));
+			} catch (e) {
+				o(e);
+			}
+		}
+		e.create = n.create, e.toCanvas = a.bind(null, r.render), e.toDataURL = a.bind(null, r.renderToDataURL), e.toString = a.bind(null, function(e, t, n) {
+			return i.render(e, n);
+		});
+	}), oi = m(function(e) {
+		var t = ne(), n = ut(), r = lr(), i = ur(), a = ti(), o = ri();
+		function s(e, n, r) {
+			if (typeof e > "u") throw Error("String required as first argument");
+			if (typeof r > "u" && (r = n, n = {}), typeof r != "function") {
+				if (t()) n = r || {}, r = null;
+				else throw Error("Callback required as last argument");
+			}
+			return {
+				opts: n,
+				cb: r
+			};
+		}
+		function c(e) {
+			switch (e) {
+				case "svg": return o;
+				case "txt":
+				case "utf8": return i;
+				default: return r;
+			}
+		}
+		function l(e) {
+			switch (e) {
+				case "svg": return o;
+				case "terminal": return a;
+				default: return i;
+			}
+		}
+		function u(e, t, r) {
+			if (!r.cb) return new Promise(function(i, a) {
+				try {
+					return e(n.create(t, r.opts), r.opts, function(e, t) {
+						return e ? a(e) : i(t);
+					});
+				} catch (e) {
+					a(e);
+				}
+			});
+			try {
+				return e(n.create(t, r.opts), r.opts, r.cb);
+			} catch (e) {
+				r.cb(e);
+			}
+		}
+		e.create = n.create, e.toCanvas = ai().toCanvas, e.toString = function(e, t, n) {
+			let r = s(e, t, n);
+			return u(l(r.opts ? r.opts.type : void 0).render, e, r);
+		}, e.toDataURL = function(e, t, n) {
+			let r = s(e, t, n);
+			return u(c(r.opts.type).renderToDataURL, e, r);
+		}, e.toBuffer = function(e, t, n) {
+			let r = s(e, t, n);
+			return u(c(r.opts.type).renderToBuffer, e, r);
+		}, e.toFile = function(e, n, r, i) {
+			if (typeof e != "string" || typeof n != "string" && typeof n != "object") throw Error("Invalid argument");
+			if (arguments.length < 3 && !t()) throw Error("Too few arguments provided");
+			let a = s(n, r, i);
+			return u(c(a.opts.type || e.slice((e.lastIndexOf(".") - 1 >>> 0) + 2).toLowerCase()).renderToFile.bind(null, e), n, a);
+		}, e.toFileStream = function(e, t, n) {
+			if (arguments.length < 2) throw Error("Too few arguments provided");
+			let r = s(t, n, e.emit.bind(e, "error"));
+			u(c("png").renderToFileStream.bind(null, e), t, r);
+		};
+	}), si = m(function(e, t) {
+		t.exports = oi();
+	}), ci = {};
+	h(ci, { setup: () => dd }), t.exports = f(ci);
+	var li = d(te(), 1), ui = d(e("node:crypto"), 1), di = d(e("node:https"), 1), ea = {
+		production: "q.qq.com",
+		test: "test.q.qq.com"
+	};
+	function A(e = "production") {
+		return ea[e];
+	}
+	var j;
+	{
+		let e = j ||= {};
+		e[e.NONE = 0] = "NONE", e[e.PENDING = 1] = "PENDING", e[e.COMPLETED = 2] = "COMPLETED", e[e.EXPIRED = 3] = "EXPIRED";
+	}
+	function ta(e, t) {
+		let n = Buffer.from(t, "base64"), r = Buffer.from(e, "base64"), i = r.subarray(0, 12), a = r.subarray(r.length - 16), o = r.subarray(12, r.length - 16), s = ui.default.createDecipheriv("aes-256-gcm", n, i);
+		return s.setAuthTag(a), Buffer.concat([s.update(o), s.final()]).toString("utf8");
+	}
+	function na(e, t, n) {
+		return new Promise((r, i) => {
+			let a = JSON.stringify(t), o = new URL(e), s = di.default.request({
+				hostname: o.hostname,
+				path: o.pathname + o.search,
+				method: "POST",
+				timeout: n,
+				headers: {
+					"Content-Type": "application/json",
+					Accept: "application/json",
+					"Content-Length": Buffer.byteLength(a)
+				}
+			}, (t) => {
+				if (t.statusCode !== 200) {
+					t.resume(), i(Error(`HTTP ${t.statusCode} from ${e}`));
+					return;
+				}
+				let n = "";
+				t.on("data", (e) => {
+					n += e;
+				}), t.on("end", () => {
+					try {
+						r(JSON.parse(n));
+					} catch (e) {
+						i(e);
+					}
+				});
+			});
+			s.on("error", i), s.on("timeout", () => {
+				s.destroy(), i(Error(`timeout fetching ${e}`));
+			}), s.end(a);
+		});
+	}
+	async function ra(e = "production", t = 1e4) {
+		let n = `https://${A(e)}/lite/create_bind_task`, r = ui.default.randomBytes(32).toString("base64"), i = await na(n, { key: r }, t);
+		if (i.retcode !== 0) throw Error(i.msg ?? "create_bind_task failed");
+		if (!i.data?.task_id) throw Error("create_bind_task: missing task_id");
+		return {
+			taskId: i.data.task_id,
+			key: r
+		};
+	}
+	async function ia(e, t = "production", n = 1e4) {
+		let r = await na(`https://${A(t)}/lite/poll_bind_result`, { task_id: e }, n);
+		if (r.retcode !== 0) throw Error(r.msg ?? "poll_bind_result failed");
+		return {
+			status: r.data?.status ?? j.NONE,
+			botAppId: String(r.data?.bot_appid ?? ""),
+			botEncryptSecret: r.data?.bot_encrypt_secret ?? "",
+			userOpenid: r.data?.user_openid || void 0
+		};
+	}
+	function aa(e, t = "") {
+		return `https://${A("production")}/qqbot/openclaw/connect.html?task_id=${encodeURIComponent(e)}&source=${encodeURIComponent(t)}&_wv=2`;
+	}
+	var oa = 2e3;
+	function sa(e) {
+		return new Promise((t) => {
+			li.default.generate(e, { small: !0 }, (e) => {
+				t(e);
+			});
+		});
+	}
+	function ca(e, t) {
+		return new Promise((n, r) => {
+			if (t?.aborted) {
+				r(new DOMException("Aborted", "AbortError"));
+				return;
+			}
+			let i = setTimeout(n, e);
+			t?.addEventListener("abort", () => {
+				clearTimeout(i), r(new DOMException("Aborted", "AbortError"));
+			}, { once: !0 });
+		});
+	}
+	async function la(e, t, n) {
+		for (; !n?.aborted;) {
+			let r;
+			try {
+				r = await ia(e);
+			} catch {
+				await ca(oa, n);
+				continue;
+			}
+			if (r.status === j.COMPLETED) {
+				let e = ta(r.botEncryptSecret, t);
+				return {
+					outcome: "scanned",
+					appId: r.botAppId,
+					appSecret: e,
+					userOpenid: r.userOpenid
+				};
+			}
+			if (r.status === j.EXPIRED) return { outcome: "expired" };
+			await ca(oa, n);
+		}
+		throw new DOMException("Aborted", "AbortError");
+	}
+	function ua(e, t) {
+		let n = new AbortController(), r = t?.signal ? AbortSignal.any([n.signal, t.signal]) : n.signal;
+		return (async () => {
+			let n = t?.displayQrCodeToConsole ?? !0;
+			for (;;) {
+				if (r.aborted) throw new DOMException("Aborted", "AbortError");
+				let i;
+				try {
+					i = await ra();
+				} catch (e) {
+					throw Error(`获取绑定任务失败: ${e instanceof Error ? e.message : String(e)}`, { cause: e });
+				}
+				let a = aa(i.taskId, t?.source);
+				if (n) {
+					let e = await sa(a);
+					console.log(e), console.log("请使用手机 QQ 扫描上方二维码，完成机器人绑定。\n");
+				}
+				e.onQrDisplayed?.(a);
+				let o = await la(i.taskId, i.key, r);
+				if (o.outcome === "scanned") {
+					e.onSuccess([{
+						appId: o.appId,
+						appSecret: o.appSecret,
+						userOpenid: o.userOpenid
+					}]);
+					return;
+				}
+				e.onQrExpired?.(), n && console.log("二维码已过期，正在刷新…\n");
+			}
+		})().catch((t) => {
+			t instanceof DOMException && t.name === "AbortError" ? e.onFailure(Error("已取消")) : e.onFailure(t instanceof Error ? t : Error(String(t)));
+		}), () => n.abort();
+	}
+	var da = d(si(), 1);
+	function eo(e, t = ua) {
+		let n;
+		e.ui({
+			slot: "settings",
+			id: "login",
+			title: "QQ 扫码登录",
+			position: "before"
+		});
+		function r() {
+			let e = n;
+			n = void 0, e?.stop();
+		}
+		e.dispose(r);
+		let i = () => ({
+			appId: e.config.appId || "",
+			...n?.state,
+			id: n?.id
+		});
+		e.action("login", () => {
+			if (n && n.state.phase !== "failed") return i();
+			r();
+			let a = e.settings.get(e.id).revision, o = new AbortController(), s, c = {
+				id: crypto.randomUUID(),
+				state: { phase: "loading" },
+				generation: 0,
+				stop() {
+					clearTimeout(d), o.abort(), s?.();
+				}
+			};
+			n = c;
+			let l = () => c === n && !e.signal.aborted && !o.signal.aborted, u = (e) => {
+				l() && (c.state = {
+					phase: "failed",
+					error: e
+				}, c.stop());
+			}, d = setTimeout(() => u("扫码已超时，请刷新二维码"), 3e5);
+			try {
+				s = t({
+					onQrDisplayed(e) {
+						if (!l()) return;
+						let t = ++c.generation;
+						da.default.toDataURL(e, {
+							width: 288,
+							margin: 4,
+							errorCorrectionLevel: "M"
+						}).then((e) => {
+							l() && t === c.generation && (c.state = {
+								phase: "waiting",
+								image: e
+							});
+						}).catch(() => u("无法生成二维码"));
+					},
+					onQrExpired() {
+						l() && (c.generation++, c.state = { phase: "loading" });
+					},
+					onFailure() {
+						u("无法连接 QQ 扫码服务，请重试或手动填写凭据");
+					},
+					onSuccess(t) {
+						if (!l() || c.state.phase === "saving") return;
+						let n = t[0];
+						if (t.length !== 1 || !n?.appId || !n.appSecret) return u("请只选择一个 QQ 机器人");
+						let r = String(n.appId);
+						if (!/^\d{1,32}$/.test(r) || !/^[!-~]{1,256}$/.test(n.appSecret)) return u("QQ 返回的凭据格式无效");
+						let i = e.get("bound:" + e.config.bot) || e.config.appId;
+						if (i && i !== r) return u("该 Bot ID 已绑定其他账号，请先更换 Bot ID");
+						c.generation++, c.state = { phase: "saving" }, clearTimeout(d), e.settings.update(e.id, {
+							appId: r,
+							clientSecret: n.appSecret
+						}, a).catch(() => u("保存失败，请重新打开设置后再试"));
+					}
+				}, {
+					displayQrCodeToConsole: !1,
+					signal: o.signal
+				});
+			} catch {
+				u("QQ 扫码服务启动失败，请重试");
+			}
+			return i();
+		}), e.action("login-status", () => i()), e.action("cancel-login", (e) => (n && n.id === e?.id && n.state.phase !== "saving" && r(), { ok: !0 }));
+	}
+	var M;
+	{
+		let e = M ||= {};
+		e[e.IMAGE = 1] = "IMAGE", e[e.VIDEO = 2] = "VIDEO", e[e.VOICE = 3] = "VOICE", e[e.FILE = 4] = "FILE";
+	}
+	var to = { REPLACE: "replace" }, no = {
+		GENERATING: 1,
+		DONE: 10
+	}, ro = { MARKDOWN: "markdown" };
+	function io(e) {
+		return typeof e == "string" ? e : "";
+	}
+	function ao(e, t) {
+		return e === "c2c" ? `/v2/users/${t}/files` : `/v2/groups/${t}/files`;
+	}
+	function oo(e) {
+		return `/v2/users/${e}/stream_messages`;
+	}
+	function so() {
+		return "/gateway";
+	}
+	M.IMAGE, M.VIDEO, M.VOICE, M.FILE;
+	var N = {
+		GUILDS: 1,
+		GUILD_MEMBERS: 2,
+		PUBLIC_GUILD_MESSAGES: 0x40000000,
+		DIRECT_MESSAGE: 4096,
+		GROUP_AND_C2C: 33554432,
+		INTERACTION: 67108864
+	}, co = N.GUILDS | N.GUILD_MEMBERS | N.PUBLIC_GUILD_MESSAGES | N.DIRECT_MESSAGE | N.GROUP_AND_C2C | N.INTERACTION, lo = [
+		1e3,
+		2e3,
+		5e3,
+		1e4,
+		3e4,
+		6e4
+	], P = 6e4, uo = 3, es = 5e3, ts = 3e3, ns = 3e4, F = {
+		DISPATCH: 0,
+		HEARTBEAT: 1,
+		IDENTIFY: 2,
+		RESUME: 6,
+		RECONNECT: 7,
+		INVALID_SESSION: 9,
+		HELLO: 10,
+		HEARTBEAT_ACK: 11
+	}, I = {
+		NORMAL: 1e3,
+		AUTH_FAILED: 4004,
+		INVALID_SESSION: 4006,
+		SEQ_OUT_OF_RANGE: 4007,
+		RATE_LIMITED: 4008,
+		SESSION_TIMEOUT: 4009,
+		SERVER_ERROR_START: 4900,
+		SERVER_ERROR_END: 4913,
+		INSUFFICIENT_INTENTS: 4914,
+		DISALLOWED_INTENTS: 4915
+	}, L = {
+		READY: "READY",
+		RESUMED: "RESUMED",
+		C2C_MESSAGE_CREATE: "C2C_MESSAGE_CREATE",
+		AT_MESSAGE_CREATE: "AT_MESSAGE_CREATE",
+		DIRECT_MESSAGE_CREATE: "DIRECT_MESSAGE_CREATE",
+		GROUP_AT_MESSAGE_CREATE: "GROUP_AT_MESSAGE_CREATE",
+		GROUP_MESSAGE_CREATE: "GROUP_MESSAGE_CREATE",
+		INTERACTION_CREATE: "INTERACTION_CREATE",
+		GUILD_CREATE: "GUILD_CREATE",
+		GUILD_UPDATE: "GUILD_UPDATE",
+		GUILD_DELETE: "GUILD_DELETE",
+		GUILD_MEMBER_ADD: "GUILD_MEMBER_ADD",
+		GUILD_MEMBER_UPDATE: "GUILD_MEMBER_UPDATE",
+		GUILD_MEMBER_REMOVE: "GUILD_MEMBER_REMOVE",
+		CHANNEL_CREATE: "CHANNEL_CREATE",
+		CHANNEL_UPDATE: "CHANNEL_UPDATE",
+		CHANNEL_DELETE: "CHANNEL_DELETE",
+		GROUP_ADD_ROBOT: "GROUP_ADD_ROBOT",
+		GROUP_DEL_ROBOT: "GROUP_DEL_ROBOT",
+		GROUP_MSG_REJECT: "GROUP_MSG_REJECT",
+		GROUP_MSG_RECEIVE: "GROUP_MSG_RECEIVE",
+		FRIEND_ADD: "FRIEND_ADD",
+		FRIEND_DEL: "FRIEND_DEL",
+		C2C_MSG_REJECT: "C2C_MSG_REJECT",
+		C2C_MSG_RECEIVE: "C2C_MSG_RECEIVE",
+		MESSAGE_REACTION_ADD: "MESSAGE_REACTION_ADD",
+		MESSAGE_REACTION_REMOVE: "MESSAGE_REACTION_REMOVE"
+	};
+	function rs(e) {
+		return typeof e == "string" ? e : Buffer.isBuffer(e) ? e.toString("utf8") : Array.isArray(e) && e.every((e) => Buffer.isBuffer(e)) ? Buffer.concat(e).toString("utf8") : e instanceof ArrayBuffer ? Buffer.from(e).toString("utf8") : ArrayBuffer.isView(e) ? Buffer.from(e.buffer, e.byteOffset, e.byteLength).toString("utf8") : "";
+	}
+	function is(e) {
+		if ("message_scene" in e) return e.message_scene?.ext;
+	}
+	var as = {
+		maxAttempts: 1e400,
+		delays: lo
+	};
+	function os(e) {
+		let t = e?.maxAttempts ?? as.maxAttempts, n = e?.delays ?? as.delays;
+		if (t !== 1e400 && (!Number.isInteger(t) || t < 0)) throw RangeError(`reconnect.maxAttempts must be a non-negative integer or Infinity, got ${t}`);
+		if (n.length === 0 || n.some((e) => !Number.isFinite(e) || e < 0)) throw RangeError("reconnect.delays must be a non-empty list of non-negative numbers");
+		return {
+			maxAttempts: t,
+			delays: [...n]
+		};
+	}
+	class ss {
+		accountId;
+		log;
+		attempts = 0;
+		lastConnectTime = 0;
+		quickDisconnectCount = 0;
+		policy;
+		constructor(e, t, n) {
+			this.accountId = e, this.log = t, this.policy = os(n);
+		}
+		onSocketOpen() {
+			this.lastConnectTime = Date.now();
+		}
+		onConnected() {
+			this.attempts = 0, this.lastConnectTime = Date.now();
+		}
+		isExhausted() {
+			return this.attempts >= this.policy.maxAttempts;
+		}
+		get maxAttempts() {
+			return this.policy.maxAttempts;
+		}
+		getNextDelay(e) {
+			let { delays: t } = this.policy, n = e ?? t[Math.min(this.attempts, t.length - 1)];
+			return this.attempts++, this.log?.debug?.(`[${this.accountId}] Reconnecting in ${n}ms (attempt ${this.attempts})`), n;
+		}
+		handleClose(e, t) {
+			if (e === I.INSUFFICIENT_INTENTS || e === I.DISALLOWED_INTENTS) {
+				let t = e === I.INSUFFICIENT_INTENTS ? "offline/sandbox-only" : "banned";
+				return this.log?.error(`[${this.accountId}] Bot is ${t}. Please contact QQ platform.`), {
+					shouldReconnect: !1,
+					clearSession: !1,
+					refreshToken: !1,
+					fatal: !0,
+					reason: t
+				};
+			}
+			if (e === I.AUTH_FAILED) return this.log?.info(`[${this.accountId}] Invalid token (4004), will refresh token and reconnect`), {
+				shouldReconnect: !t,
+				clearSession: !1,
+				refreshToken: !0,
+				fatal: !1,
+				reason: "invalid token (4004)"
+			};
+			if (e === I.RATE_LIMITED) return this.log?.info(`[${this.accountId}] Rate limited (4008), waiting ${P}ms`), {
+				shouldReconnect: !t,
+				reconnectDelay: P,
+				clearSession: !1,
+				refreshToken: !1,
+				fatal: !1,
+				reason: "rate limited (4008)"
+			};
+			if (e === I.SESSION_TIMEOUT) return this.log?.info(`[${this.accountId}] Server requested reconnect (4009), will resume`), {
+				shouldReconnect: !t,
+				clearSession: !1,
+				refreshToken: !1,
+				fatal: !1,
+				reason: "server requested reconnect"
+			};
+			if (e === I.INVALID_SESSION || e === I.SEQ_OUT_OF_RANGE) {
+				let n = {
+					[I.INVALID_SESSION]: "session no longer valid",
+					[I.SEQ_OUT_OF_RANGE]: "invalid seq on resume"
+				};
+				return this.log?.info(`[${this.accountId}] Error ${e} (${n[e]}), will re-identify`), {
+					shouldReconnect: !t,
+					clearSession: !0,
+					refreshToken: !0,
+					fatal: !1,
+					reason: n[e]
+				};
+			}
+			if (e >= I.SERVER_ERROR_START && e <= I.SERVER_ERROR_END) return this.log?.info(`[${this.accountId}] Internal error (${e}), will re-identify`), {
+				shouldReconnect: !t,
+				clearSession: !0,
+				refreshToken: !0,
+				fatal: !1,
+				reason: `internal error (${e})`
+			};
+			let n = Date.now() - this.lastConnectTime;
+			if (n < es && this.lastConnectTime > 0) {
+				if (this.quickDisconnectCount++, this.log?.debug?.(`[${this.accountId}] Quick disconnect detected (${n}ms), count: ${this.quickDisconnectCount}`), this.quickDisconnectCount >= uo) return this.log?.error(`[${this.accountId}] Too many quick disconnects. This may indicate a permission issue.`), this.quickDisconnectCount = 0, {
+					shouldReconnect: !t,
+					reconnectDelay: P,
+					clearSession: !1,
+					refreshToken: !1,
+					fatal: !1,
+					reason: "too many quick disconnects"
+				};
+			} else this.quickDisconnectCount = 0;
+			return {
+				shouldReconnect: !t,
+				clearSession: !1,
+				refreshToken: !1,
+				fatal: !1,
+				reason: `close code ${e}`
+			};
+		}
+	}
+	var cs = {
+		RETRY_EXHAUSTED: "GATEWAY_RETRY_EXHAUSTED",
+		FATAL_CLOSE: "GATEWAY_FATAL_CLOSE"
+	};
+	class ls extends Error {
+		code;
+		closeCode;
+		constructor(e, t, n, r) {
+			super(e, r), this.name = "GatewayError", this.code = t, this.closeCode = n;
+		}
+	}
+	var us = "msg_idx";
+	function R(e) {
+		return typeof e.avatar == "string" && e.avatar !== "" ? e.avatar : void 0;
+	}
+	function z(e, t, n) {
+		let r, i;
+		if (Array.isArray(e)) for (let t of e) {
+			if (typeof t != "string") continue;
+			let e = t.indexOf("=");
+			if (e < 0) continue;
+			let n = t.slice(0, e).trim(), a = t.slice(e + 1).trim();
+			a && (n === us ? i = a : n === "ref_msg_idx" && (r = a));
+		}
+		if (t === 103 && Array.isArray(n)) {
+			for (let e of n) if (e?.msg_idx) {
+				r = e.msg_idx;
+				break;
+			}
+		}
+		return {
+			refMsgIdx: r,
+			msgIdx: i
+		};
+	}
+	function ds(e, t, n, r) {
+		if (e === L.READY) return {
+			action: "ready",
+			data: t,
+			sessionId: t.session_id
+		};
+		if (e === L.RESUMED) return {
+			action: "resumed",
+			data: t
+		};
+		if (e === L.C2C_MESSAGE_CREATE) {
+			let n = t, r = z(n.message_scene?.ext, n.message_type, n.msg_elements);
+			return {
+				action: "message",
+				msg: {
+					rawEventType: e,
+					kind: "c2c",
+					senderId: n.author.user_openid,
+					author: {
+						id: n.author.user_openid,
+						avatar: R(n.author)
+					},
+					content: n.content,
+					messageId: n.id,
+					timestamp: n.timestamp,
+					attachments: n.attachments,
+					refMsgIdx: r.refMsgIdx,
+					msgIdx: r.msgIdx,
+					msgType: n.message_type,
+					messageScene: n.message_scene,
+					msgElements: n.msg_elements,
+					raw: n
+				}
+			};
+		}
+		if (e === L.AT_MESSAGE_CREATE) {
+			let n = t, r = z(is(n));
+			return {
+				action: "message",
+				msg: {
+					rawEventType: e,
+					kind: "guild",
+					senderId: n.author.id,
+					senderName: n.author.username,
+					author: {
+						id: n.author.id,
+						name: n.author.username,
+						avatar: R(n.author)
+					},
+					content: n.content,
+					messageId: n.id,
+					timestamp: n.timestamp,
+					channelId: n.channel_id,
+					guildId: n.guild_id,
+					attachments: n.attachments,
+					refMsgIdx: r.refMsgIdx,
+					msgIdx: r.msgIdx,
+					raw: n
+				}
+			};
+		}
+		if (e === L.DIRECT_MESSAGE_CREATE) {
+			let n = t, r = z(is(n));
+			return {
+				action: "message",
+				msg: {
+					rawEventType: e,
+					kind: "dm",
+					senderId: n.author.id,
+					senderName: n.author.username,
+					author: {
+						id: n.author.id,
+						name: n.author.username,
+						avatar: R(n.author)
+					},
+					content: n.content,
+					messageId: n.id,
+					timestamp: n.timestamp,
+					guildId: n.guild_id,
+					attachments: n.attachments,
+					refMsgIdx: r.refMsgIdx,
+					msgIdx: r.msgIdx,
+					raw: n
+				}
+			};
+		}
+		if (e === L.GROUP_AT_MESSAGE_CREATE || e === L.GROUP_MESSAGE_CREATE) {
+			let n = t, r = z(n.message_scene?.ext, n.message_type, n.msg_elements);
+			return {
+				action: "message",
+				msg: {
+					rawEventType: e,
+					kind: "group",
+					senderId: n.author.member_openid,
+					senderName: n.author.username,
+					senderIsBot: n.author.bot,
+					author: {
+						id: n.author.member_openid,
+						name: n.author.username,
+						isBot: n.author.bot,
+						avatar: R(n.author)
+					},
+					content: n.content,
+					messageId: n.id,
+					timestamp: n.timestamp,
+					groupOpenid: n.group_openid,
+					attachments: n.attachments,
+					refMsgIdx: r.refMsgIdx,
+					msgIdx: r.msgIdx,
+					msgType: n.message_type,
+					mentions: n.mentions,
+					messageScene: n.message_scene,
+					msgElements: n.msg_elements,
+					raw: n
+				}
+			};
+		}
+		return e === L.INTERACTION_CREATE ? {
+			action: "interaction",
+			event: t
+		} : {
+			action: "raw",
+			type: e,
+			data: t
+		};
+	}
+	var B = d(e("ws"), 1);
+	class ec {
+		isAborted = !1;
+		run = null;
+		finish = () => {};
+		currentWs = null;
+		heartbeatInterval = null;
+		heartbeatIntervalMs = 0;
+		zombieWatchdog = null;
+		firstBeatTimer = null;
+		awaitingHeartbeatAck = !1;
+		lastHeartbeatSentAt = 0;
+		sessionId = null;
+		lastSeq = null;
+		isConnecting = !1;
+		reconnectTimer = null;
+		shouldRefreshToken = !1;
+		reconnect;
+		opts;
+		resolveUserAgent;
+		constructor(e) {
+			this.opts = e, this.reconnect = new ss(e.account.accountId, e.log, e.reconnect);
+			let t = e.userAgent ?? "qqbot-nodejs/unknown";
+			this.resolveUserAgent = typeof t == "function" ? t : () => t;
+		}
+		start() {
+			return this.run ??= new Promise((e, t) => {
+				let n = this.opts.abortSignal, r = () => this.finish();
+				if (this.finish = (i) => {
+					this.isAborted || (this.isAborted = !0, n.removeEventListener("abort", r), this.clearReconnectTimer(), this.cleanup(), i ? t(i) : e());
+				}, n.aborted) this.finish();
+				else {
+					n.addEventListener("abort", r, { once: !0 });
+					try {
+						this.restoreSession();
+					} catch (e) {
+						this.finish(V(e));
+						return;
+					}
+					this.connect();
+				}
+			}), this.run;
+		}
+		restoreSession() {
+			let e = this.opts.session?.load();
+			e && (this.sessionId = e.sessionId, this.lastSeq = e.lastSeq, this.opts.log?.info?.(`[${this.opts.account.accountId}] Restored session: sessionId=${e.sessionId}, lastSeq=${e.lastSeq}`));
+		}
+		saveCurrentSession() {
+			let { session: e } = this.opts;
+			if (!this.sessionId || !e) return;
+			let t = {
+				sessionId: this.sessionId,
+				lastSeq: this.lastSeq
+			};
+			this.notify("session.save", () => e.save(t));
+		}
+		resetSession() {
+			this.sessionId = null, this.lastSeq = null;
+			let { session: e } = this.opts;
+			e && this.notify("session.clear", () => e.clear());
+		}
+		notify(e, t) {
+			let n = (t) => {
+				this.opts.log?.error(`[${this.opts.account.accountId}] ${e} handler threw: ${V(t).message}`);
+			};
+			try {
+				let e = t();
+				nc(e) && Promise.resolve(e).catch(n);
+			} catch (e) {
+				n(e);
+			}
+		}
+		cleanup() {
+			this.heartbeatInterval &&= (clearInterval(this.heartbeatInterval), null), this.awaitingHeartbeatAck = !1, this.lastHeartbeatSentAt = 0, this.zombieWatchdog &&= (clearTimeout(this.zombieWatchdog), null), this.firstBeatTimer &&= (clearTimeout(this.firstBeatTimer), null);
+			let e = this.currentWs;
+			this.currentWs = null, this.isConnecting = !1, e && e.readyState !== B.default.CLOSED && e.terminate();
+		}
+		clearReconnectTimer() {
+			this.reconnectTimer &&= (clearTimeout(this.reconnectTimer), null);
+		}
+		planReconnect(e, t = {}) {
+			if (this.reconnect.isExhausted()) {
+				let e = new ls(`Max reconnect attempts reached (${this.reconnect.maxAttempts})`, cs.RETRY_EXHAUSTED, t.closeCode, { cause: t.cause });
+				return this.opts.log?.error(`[${this.opts.account.accountId}] ${e.message}`), e;
+			}
+			this.clearReconnectTimer();
+			let n = this.reconnect.getNextDelay(e);
+			return this.reconnectTimer = setTimeout(() => {
+				this.reconnectTimer = null, this.connect();
+			}, n), null;
+		}
+		afterDisconnect(e, t, n) {
+			let { onDisconnected: r } = this.opts;
+			if (r) {
+				let i = {
+					code: e,
+					reason: t,
+					willReconnect: n === null
+				};
+				this.notify("onDisconnected", () => r(i));
+			}
+			n && this.finish(n);
+		}
+		async connect() {
+			let { log: e, account: t } = this.opts;
+			if (!this.isAborted) {
+				if (this.isConnecting) e?.debug?.(`[${t.accountId}] Already connecting, skip`);
+				else {
+					this.cleanup(), this.isConnecting = !0;
+					try {
+						this.shouldRefreshToken &&= (e?.debug?.(`[${t.accountId}] Refreshing token...`), this.opts.clearTokenCache?.(), !1);
+						let n = await this.opts.getAccessToken();
+						if (this.isAborted) return;
+						e?.info(`[${t.accountId}] ✅ Access token obtained`);
+						let r = await this.opts.getGatewayUrl(n);
+						if (this.isAborted) return;
+						e?.info(`[${t.accountId}] Connecting to ${r}`), this.openSocket(r, n);
+					} catch (n) {
+						if (this.isAborted) return;
+						this.isConnecting = !1;
+						let r = V(n);
+						e?.error(`[${t.accountId}] Connection failed: ${r.message}`);
+						let i = this.planReconnect(rc(r.message) ? P : void 0, { cause: r }), { onError: a } = this.opts;
+						a && this.notify("onError", () => a(r)), i && this.finish(i);
+					}
+				}
+			}
+		}
+		openSocket(e, t) {
+			let { log: n, account: r } = this.opts, i = new B.default(e, {
+				headers: { "User-Agent": this.resolveUserAgent() },
+				handshakeTimeout: this.opts.handshakeTimeoutMs ?? ns
+			});
+			this.currentWs = i, i.on("open", () => {
+				i === this.currentWs && (n?.info(`[${r.accountId}] WebSocket connected`), this.isConnecting = !1, this.reconnect.onSocketOpen());
+			}), i.on("message", (e) => {
+				if (i === this.currentWs) try {
+					let n = JSON.parse(rs(e));
+					this.handlePayload(i, n, t);
+				} catch (e) {
+					n?.error(`[${r.accountId}] Message parse error: ${V(e).message}`);
+				}
+			}), i.on("close", (e, t) => {
+				if (i !== this.currentWs) return;
+				let a = t.toString();
+				n?.info(`[${r.accountId}] WebSocket closed: ${e} ${a}`), this.isConnecting = !1, this.handleClose(e, a);
+			}), i.on("error", (e) => {
+				if (i !== this.currentWs) return;
+				n?.error(`[${r.accountId}] WebSocket error: ${e.message}`);
+				let { onError: t } = this.opts;
+				t && this.notify("onError", () => t(e));
+			});
+		}
+		handlePayload(e, t, n) {
+			let { op: r, d: i, s: a } = t;
+			switch (a && (this.lastSeq = a, this.saveCurrentSession()), r) {
+				case F.HELLO:
+					this.handleHello(e, i, n);
+					break;
+				case F.DISPATCH:
+					this.handleDispatch(t);
+					break;
+				case F.HEARTBEAT_ACK:
+					if (this.awaitingHeartbeatAck = !1, this.lastHeartbeatSentAt !== 0) {
+						let e = Date.now() - this.lastHeartbeatSentAt;
+						this.lastHeartbeatSentAt = 0;
+						let { onHeartbeat: t } = this.opts;
+						t && this.notify("onHeartbeat", () => t(e));
+					}
+					break;
+				case F.RECONNECT:
+					this.handleGatewayReconnect("Gateway requested reconnect");
+					break;
+				case F.INVALID_SESSION: i || (this.resetSession(), this.shouldRefreshToken = !0), this.handleGatewayReconnect("Invalid gateway session", ts);
+			}
+		}
+		handleDispatch(e) {
+			let { log: t, account: n } = this.opts, { d: r, t: i } = e, a = io(e.id);
+			t?.debug?.(`[${n.accountId}] Dispatch event: t=${i} payload=${ic(r)}`);
+			let o = ds(i ?? "", r, n.accountId, t);
+			if (o.action === "ready") {
+				this.sessionId = o.sessionId, this.reconnect.onConnected(), this.saveCurrentSession();
+				let { onReady: e } = this.opts;
+				e && this.notify("onReady", () => e(o.data));
+			} else if (o.action === "resumed") {
+				this.reconnect.onConnected(), this.saveCurrentSession();
+				let e = this.opts.onResumed ?? this.opts.onReady;
+				e && this.notify("onResumed", () => e(o.data));
+			} else if (o.action === "interaction") {
+				let { onInteraction: e, onRawEvent: t } = this.opts;
+				e ? this.notify("onInteraction", () => e(o.event, a)) : t && this.notify("onRawEvent", () => t(i ?? "", r, a));
+			} else if (o.action === "message") this.notify("onMessage", () => this.opts.onMessage(o.msg));
+			else if (o.action === "raw") {
+				let { onRawEvent: e } = this.opts;
+				e && this.notify("onRawEvent", () => e(o.type, o.data, a));
+			}
+		}
+		handleHello(e, t, n) {
+			let r = tc(t);
+			if (r === null) {
+				let { log: e, account: n } = this.opts;
+				e?.error(`[${n.accountId}] Invalid HELLO heartbeat interval: ${ic(t)}`), this.handleGatewayReconnect("Invalid HELLO heartbeat interval");
+				return;
+			}
+			let i = this.opts.intents ?? co;
+			if (this.sessionId && this.lastSeq !== null) {
+				let { onResuming: t } = this.opts;
+				t && this.notify("onResuming", () => t()), e.send(JSON.stringify({
+					op: F.RESUME,
+					d: {
+						token: `QQBot ${n}`,
+						session_id: this.sessionId,
+						seq: this.lastSeq
+					}
+				}));
+			} else {
+				let { onIdentifying: t } = this.opts;
+				t && this.notify("onIdentifying", () => t()), e.send(JSON.stringify({
+					op: F.IDENTIFY,
+					d: {
+						token: `QQBot ${n}`,
+						intents: i,
+						shard: [0, 1]
+					}
+				}));
+			}
+			this.heartbeatInterval && clearInterval(this.heartbeatInterval), this.heartbeatIntervalMs = r;
+			let a = Math.max(1, Math.floor(Math.random() * r));
+			this.firstBeatTimer = setTimeout(() => {
+				this.firstBeatTimer = null, e === this.currentWs && this.sendHeartbeat(e);
+			}, a), this.heartbeatInterval = setInterval(() => {
+				e === this.currentWs && e.readyState === B.default.OPEN && this.sendHeartbeat(e);
+			}, r);
+		}
+		sendHeartbeat(e) {
+			let { log: t, account: n } = this.opts;
+			this.awaitingHeartbeatAck ? (t?.warn?.(`[${n.accountId}] Heartbeat ACK timeout, closing ${I.SESSION_TIMEOUT}`), e.close(I.SESSION_TIMEOUT, "heartbeat ACK timeout"), this.zombieWatchdog && clearTimeout(this.zombieWatchdog), this.zombieWatchdog = setTimeout(() => {
+				this.zombieWatchdog = null, e.readyState !== B.default.CLOSED && (t?.warn?.(`[${n.accountId}] Close handshake stalled, terminating`), e.terminate());
+			}, Math.max(1e3, Math.min(this.heartbeatIntervalMs, 5e3)))) : (this.awaitingHeartbeatAck = !0, this.lastHeartbeatSentAt = Date.now(), e.send(JSON.stringify({
+				op: F.HEARTBEAT,
+				d: this.lastSeq
+			})));
+		}
+		handleGatewayReconnect(e, t) {
+			this.cleanup();
+			let n = this.planReconnect(t);
+			this.afterDisconnect(I.NORMAL, e, n);
+		}
+		handleClose(e, t) {
+			let n = this.reconnect.handleClose(e, this.isAborted);
+			n.clearSession && this.resetSession(), n.refreshToken && (this.shouldRefreshToken = !0), this.cleanup();
+			let r = n.shouldReconnect ? this.planReconnect(n.reconnectDelay, { closeCode: e }) : new ls(`Gateway closed (${e}): ${n.reason}`, cs.FATAL_CLOSE, e);
+			this.afterDisconnect(e, t, r);
+		}
+	}
+	function V(e) {
+		return e instanceof Error ? e : Error(String(e));
+	}
+	function tc(e) {
+		let t = e.heartbeat_interval, n = typeof t == "string" ? Number(t.trim()) : t;
+		return typeof n != "number" || !Number.isFinite(n) || n <= 0 ? null : n;
+	}
+	function nc(e) {
+		return typeof e?.then == "function";
+	}
+	function rc(e) {
+		return e.includes("Too many requests") || e.includes("100001");
+	}
+	function ic(e) {
+		if (e === void 0) return "undefined";
+		if (e === null) return "null";
+		try {
+			let t = JSON.stringify(e);
+			return t === void 0 ? "(non-serializable)" : t;
+		} catch {
+			return "(non-serializable)";
+		}
+	}
+	var ac = [
+		"qqimg",
+		"qqvoice",
+		"qqvideo",
+		"qqfile",
+		"qqmedia"
+	], oc = {
+		qq_img: "qqimg",
+		qqimage: "qqimg",
+		qq_image: "qqimg",
+		qqpic: "qqimg",
+		qq_pic: "qqimg",
+		qqpicture: "qqimg",
+		qq_picture: "qqimg",
+		qqphoto: "qqimg",
+		qq_photo: "qqimg",
+		img: "qqimg",
+		image: "qqimg",
+		pic: "qqimg",
+		picture: "qqimg",
+		photo: "qqimg",
+		qq_voice: "qqvoice",
+		qqaudio: "qqvoice",
+		qq_audio: "qqvoice",
+		voice: "qqvoice",
+		audio: "qqvoice",
+		qq_video: "qqvideo",
+		video: "qqvideo",
+		qq_file: "qqfile",
+		qqdoc: "qqfile",
+		qq_doc: "qqfile",
+		file: "qqfile",
+		doc: "qqfile",
+		document: "qqfile",
+		qq_media: "qqmedia",
+		media: "qqmedia",
+		attachment: "qqmedia",
+		attach: "qqmedia",
+		qqattachment: "qqmedia",
+		qq_attachment: "qqmedia",
+		qqsend: "qqmedia",
+		qq_send: "qqmedia",
+		send: "qqmedia"
+	}, sc = [...ac, ...Object.keys(oc)];
+	sc.sort((e, t) => t.length - e.length);
+	var H = sc.join("|"), U = "(?:[<＜<]|&lt;)", W = "(?:[>＞>]|&gt;)";
+	RegExp("`?" + U + "\\s*(" + H + ")(?:\\s+(?!file|src|path|url)[a-z_-]+\\s*=\\s*[\"']?[^\"'\\s＜<>＞>]*?[\"']?)*\\s+(?:file|src|path|url)\\s*=\\s*[\"']?([^\"'\\s>＞]+?)[\"']?(?:\\s+[a-z_-]+\\s*=\\s*[\"']?[^\"'\\s＜<>＞>]*?[\"']?)*\\s*/?\\s*" + W + "`?", "gi"), RegExp("`?" + U + "\\s*(" + H + ")\\s*" + W + "[\"']?\\s*([^<＜<＞>\"'`]+?)\\s*[\"']?" + U + "\\s*/?\\s*(?:" + H + ")\\s*" + W + "`?", "gi"), RegExp("(" + U + "\\s*(?:" + H + ")\\s*" + W + ")([\\s\\S]*?)(" + U + "\\s*/?\\s*(?:" + H + ")\\s*" + W + ")", "gi");
+	var G = d(e("node:crypto"), 1);
+	function cc(e) {
+		let t = e;
+		for (; t.length < 32;) t += t;
+		return Buffer.from(t.slice(0, 32), "utf-8");
+	}
+	function lc(e) {
+		let t = cc(e), n = G.createPrivateKey({
+			key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), t]),
+			format: "der",
+			type: "pkcs8"
+		});
+		return {
+			privateKey: n,
+			publicKey: G.createPublicKey(n)
+		};
+	}
+	function uc(e) {
+		let { body: t, timestamp: n, signature: r, botSecret: i } = e;
+		try {
+			let { publicKey: e } = lc(i), a = Buffer.concat([Buffer.from(n, "utf-8"), t]), o = Buffer.from(r, "hex");
+			return G.verify(null, a, e, o);
+		} catch {
+			return !1;
+		}
+	}
+	function dc(e) {
+		let { plainToken: t, eventTs: n, botSecret: r } = e;
+		return {
+			plain_token: t,
+			signature: function(e, t) {
+				let { privateKey: n } = lc(e);
+				return G.sign(null, t, n).toString("hex");
+			}(r, Buffer.from(n + t, "utf-8"))
+		};
+	}
+	var el = d(e("node:http"), 1);
+	class tl {
+		server = null;
+		async listen(e, t, n) {
+			return new Promise((r, i) => {
+				let a = el.createServer(async (e, r) => {
+					if (e.method !== "POST" || e.url !== t) {
+						r.writeHead(404, { "Content-Type": "text/plain" }), r.end("Not Found");
+						return;
+					}
+					let i = [];
+					e.on("data", (e) => i.push(e)), e.on("end", async () => {
+						try {
+							let t = Buffer.concat(i), a = {};
+							for (let [t, n] of Object.entries(e.headers)) a[t.toLowerCase()] = n;
+							let o = await n({
+								body: t,
+								headers: a
+							});
+							r.writeHead(o.status, {
+								"Content-Type": "application/json",
+								...o.headers ?? {}
+							}), r.end(o.body);
+						} catch {
+							r.writeHead(500, { "Content-Type": "text/plain" }), r.end("Internal Server Error");
+						}
+					});
+				});
+				a.on("error", i), a.listen(e, () => {
+					this.server = a, r();
+				});
+			});
+		}
+		close() {
+			this.server &&= (this.server.close(), null);
+		}
+	}
+	var nl = 0, rl = 12, il = 13;
+	class al {
+		opts;
+		callbacks;
+		log;
+		server;
+		accountId;
+		stopped = !1;
+		stopResolve = null;
+		constructor(e, t) {
+			this.opts = e, this.callbacks = t, this.log = e.log, this.server = e.server ?? new tl(), this.accountId = e.accountId ?? e.appId;
+		}
+		async start() {
+			let e = this.opts.port ?? 8080, t = this.opts.path ?? "/";
+			this.log?.info?.(`[webhook] starting on port ${e}, path ${t}`), await this.server.listen(e, t, (e) => this.handleRequest(e)), this.log?.info?.(`[webhook] listening on :${e}${t}`), this.callbacks.onReady?.({
+				transport: "webhook",
+				port: e,
+				path: t
+			}), this.opts.abortSignal ? await new Promise((e) => {
+				this.opts.abortSignal.aborted ? e() : (this.stopResolve = e, this.opts.abortSignal.addEventListener("abort", () => this.stop(), { once: !0 }));
+			}) : await new Promise((e) => {
+				this.stopResolve = e;
+			});
+		}
+		stop() {
+			this.stopped || (this.stopped = !0, this.server.close(), this.log?.info?.("[webhook] stopped"), this.stopResolve?.());
+		}
+		async handleRequest(e) {
+			let t;
+			try {
+				t = JSON.parse(e.body.toString("utf-8"));
+			} catch {
+				return this.log?.warn?.("[webhook] invalid JSON body"), {
+					status: 400,
+					body: JSON.stringify({ error: "invalid json" })
+				};
+			}
+			if (t.op === il) return this.handleValidation(t);
+			let n = ol(e.headers, "x-signature-timestamp") ?? "", r = ol(e.headers, "x-signature-ed25519") ?? "";
+			return !n || !r ? (this.log?.warn?.("[webhook] missing signature headers"), {
+				status: 401,
+				body: JSON.stringify({ error: "missing signature" })
+			}) : uc({
+				body: e.body,
+				timestamp: n,
+				signature: r,
+				botSecret: this.opts.appSecret
+			}) ? (t.op === nl && this.handleDispatch(t).catch((e) => {
+				this.log?.error?.(`[webhook] dispatch error: ${e instanceof Error ? e.message : String(e)}`);
+			}), {
+				status: 200,
+				body: JSON.stringify({
+					op: rl,
+					d: 0
+				})
+			}) : (this.log?.warn?.("[webhook] signature verification failed"), {
+				status: 401,
+				body: JSON.stringify({ error: "invalid signature" })
+			});
+		}
+		handleValidation(e) {
+			let t = e.d;
+			if (!t?.plain_token || !t?.event_ts) return this.log?.warn?.("[webhook] validation missing plain_token or event_ts"), {
+				status: 400,
+				body: JSON.stringify({ error: "invalid validation" })
+			};
+			this.log?.info?.("[webhook] handling callback URL validation");
+			let n = dc({
+				plainToken: t.plain_token,
+				eventTs: t.event_ts,
+				botSecret: this.opts.appSecret
+			});
+			return {
+				status: 200,
+				body: JSON.stringify(n)
+			};
+		}
+		async handleDispatch(e) {
+			let t = e.t ?? "", n = e.d, r = io(e.id);
+			this.log?.debug?.(`[webhook] dispatch event: t=${t} payload=${JSON.stringify(n)}`);
+			let i = ds(t, n, this.accountId, this.log), { onInteraction: a, onRawEvent: o } = this.callbacks;
+			switch (i.action) {
+				case "ready":
+					this.callbacks.onReady?.(i.data);
+					break;
+				case "resumed":
+					this.callbacks.onResumed?.(i.data);
+					break;
+				case "message":
+					await this.invoke(() => this.callbacks.onMessage(i.msg));
+					break;
+				case "interaction":
+					await this.invoke(() => a ? a(i.event, r) : o?.(t, n, r));
+					break;
+				case "raw": await this.invoke(() => o?.(i.type, i.data, r));
+			}
+		}
+		async invoke(e) {
+			try {
+				await e();
+			} catch (e) {
+				this.callbacks.onError?.(e instanceof Error ? e : Error(String(e)));
+			}
+		}
+	}
+	function ol(e, t) {
+		let n = e[t];
+		return Array.isArray(n) ? n[0] : n;
+	}
+	var K = 8388608, sl = (e) => e.type === "image" || e.type === "audio" || e.type === "video" || e.type === "file";
+	function cl(e) {
+		switch (e.type) {
+			case "custom": return "[" + (e.name || e.kind) + (e.data.title ? " · " + e.data.title.slice(0, 60) : "") + "]";
+			case "text": return e.text;
+			case "at": return "@" + (e.id === "all" ? "全体成员" : e.name || e.id);
+			case "face": return "[" + (e.name || "表情 " + e.id) + "]";
+			case "file": return "[文件" + (e.name ? " " + e.name : "") + "]";
+			case "audio": return "[语音]";
+			case "image": return "[图片]";
+			case "video": return "[视频]";
+		}
+	}
+	function q(e, t, n = !1) {
+		if (e !== void 0 || n) {
+			if (typeof e != "string" || !e || e.length > t || /[\0-\x1f\x7f]/.test(e)) throw Error("消息段属性无效");
+			return e;
+		}
+	}
+	function J(e, t) {
+		if (typeof e != "string") throw Error("缺少媒体数据");
+		if (e.startsWith("https://") && e.length <= 8192) {
+			let t = new URL(e);
+			if (!t.username && !t.password && t.hostname) return t.href;
+		}
+		if (e.startsWith("data:") && e.length <= 0xaaab2c) {
+			let n = e.indexOf(","), r = e.slice(5, n).match(/^([a-z]+\/[a-z0-9.+_-]+);base64$/i)?.[1]?.toLowerCase(), i = e.slice(n + 1);
+			if (r && (t === "file" || r.startsWith(t + "/")) && r !== "image/svg+xml" && i.length % 4 == 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(i)) return e;
+		}
+		throw Error("媒体必须使用 HTTPS 或有效的 Base64 Data URL");
+	}
+	function ll(e) {
+		if (!e || typeof e != "object" || Array.isArray(e) || Object.keys(e).length > 32) throw Error("消息段属性无效");
+		let t = {};
+		for (let [n, r] of Object.entries(e)) {
+			if (!/^[a-z][\w.-]{0,63}$/i.test(n) || Object.hasOwn(Object.prototype, n) || typeof r != "string" || r.includes("\0")) throw Error("消息段属性无效");
+			t[n] = r;
+		}
+		return t;
+	}
+	function ul(e) {
+		if (!Array.isArray(e) || !e.length || e.length > 128) throw Error("消息需要 1 至 128 个消息段");
+		let t = 0, n = 0, r = 0;
+		return e.map((e) => {
+			if (!e || typeof e != "object") throw Error("消息段无效");
+			let i = e.type;
+			if (i === "text") {
+				if (typeof e.text != "string" || !e.text || e.text.length > 16e3 || e.text.includes("\0")) throw Error("文本段无效");
+				return {
+					type: i,
+					text: e.text
+				};
+			}
+			let a = q(e.name, 255), o = (e) => {
+				let t = ll(e);
+				if ((n += JSON.stringify(t).length) > 65536) throw Error("扩展消息段数据过大");
+				return t;
+			};
+			if (i === "custom") {
+				let t = q(e.kind, 100, !0);
+				if (!/^[a-z][\w-]*:[\w.-]+$/i.test(t)) throw Error("扩展消息段需要命名空间");
+				return {
+					type: i,
+					kind: t,
+					name: a,
+					data: o(e.data),
+					expandable: e.expandable === !0
+				};
+			}
+			if (i === "at" || i === "face") {
+				let t = q(e.id, 128, !0);
+				if (!t.trim()) throw Error("无效的消息段 ID");
+				return i === "at" ? {
+					type: i,
+					id: t,
+					name: a
+				} : {
+					type: i,
+					id: t,
+					name: a,
+					emoji: q(e.emoji, 32)
+				};
+			}
+			if (!sl(e)) throw Error("未知的消息段类型");
+			let s = q(e.ref, 2048), c = e.src === void 0 ? void 0 : J(e.src, e.type);
+			if (!c && !s) throw Error("缺少媒体来源");
+			let l = e.size;
+			if (c?.startsWith("data:") && (l = (c.length - c.indexOf(",") - 1) * 3 / 4 - (c.endsWith("==") ? 2 : +!!c.endsWith("=")), t += l), l !== void 0 && (!Number.isSafeInteger(l) || l < 0)) throw Error("无效的文件大小");
+			if (++r > 12 || t > 8388608) throw Error("每条消息最多 12 个附件，内嵌数据合计不超过 8 MiB");
+			return {
+				type: e.type,
+				src: c,
+				ref: s,
+				name: a,
+				size: l,
+				options: e.options ? o(e.options) : void 0
+			};
+		});
+	}
+	var Y = {
+		custom: (e, t = {}, n) => ({
+			type: "custom",
+			kind: e,
+			data: t,
+			name: n
+		}),
+		text: (e) => ({
+			type: "text",
+			text: e
+		}),
+		at: (e, t) => ({
+			type: "at",
+			id: e,
+			name: t
+		}),
+		face: (e, t, n) => ({
+			type: "face",
+			id: e,
+			name: t,
+			emoji: n
+		}),
+		image: (e, t) => ({
+			type: "image",
+			src: e,
+			name: t
+		}),
+		audio: (e, t) => ({
+			type: "audio",
+			src: e,
+			name: t
+		}),
+		video: (e, t) => ({
+			type: "video",
+			src: e,
+			name: t
+		}),
+		file: (e, t) => ({
+			type: "file",
+			src: e,
+			name: t
+		}),
+		message: function(e) {
+			let t = ul(e), n = t.map(cl).join("");
+			if (!n.trim() || n.length > 16e3) throw Error("消息为空或过长");
+			return {
+				segments: t,
+				text: n
+			};
+		}
+	};
+	function X(e) {
+		let t = /^(group|c2c|channel|dm):([A-Za-z0-9_-]{1,128})$/.exec(e);
+		if (!t) throw Error("无效的 QQ 会话地址");
+		return {
+			scope: t[1],
+			id: t[2]
+		};
+	}
+	var dl = (e) => new Set(String(e ?? "").split(/[,，\s]+/).filter(Boolean));
+	function eu(e) {
+		let t = e.kind === "guild" ? "channel:" + e.channelId : e.kind === "dm" ? "dm:" + e.guildId : e.kind === "group" ? "group:" + e.groupOpenid : "c2c:" + e.author.id;
+		if (!/^[A-Za-z0-9_-]{1,128}$/.test(e.author.id) || !e.author.id || t.endsWith(":undefined") || t.endsWith(":null")) throw Error("QQ 消息缺少来源");
+		return X(t), t;
+	}
+	var tu = /^(?:[a-z0-9-]+\.)?(?:multimedia\.nt\.qq\.com(?:\.cn)?|grouppro\.grouppro\.qq\.com|qpic\.cn|qlogo\.cn|qfile\.qq\.com)$/i;
+	function nu(e) {
+		return e.protocol === "https:" && !e.port && !e.username && !e.password && tu.test(e.hostname);
+	}
+	function ru(e) {
+		if (typeof e == "string" && e) try {
+			let t = new URL(e.startsWith("//") ? "https:" + e : e);
+			if (t.protocol === "http:" && tu.test(t.hostname) && (t.protocol = "https:"), t.protocol === "https:") return J(t.href, "file");
+		} catch {}
+	}
+	function iu(e, t) {
+		let n = ru(e.voice_wav_url), r = n || ru(e.url);
+		if (!r) return Y.text("[无法读取的 QQ 附件]");
+		let i = n ? "audio/wav" : String(e.content_type || "").split(";")[0].toLowerCase(), a = n || /^(audio|voice)/.test(i) ? "audio" : i.startsWith("image") ? "image" : i.startsWith("video") ? "video" : "file", o = n ? "语音.wav" : typeof e.filename == "string" && e.filename.replace(/[\x00-\x1f\x7f/\\]/g, "_").slice(0, 255) || void 0, s = t && nu(new URL(r)) ? "qq-cdn" : void 0;
+		return {
+			type: a,
+			src: r,
+			ref: s,
+			name: o,
+			size: !n && typeof e.size == "number" && Number.isSafeInteger(e.size) && e.size >= 0 ? e.size : void 0,
+			options: s && /^[a-z]+\/[a-z0-9.+_-]{1,100}$/.test(i) ? { mime: i } : void 0
+		};
+	}
+	async function au(e, t) {
+		let n = J(e.src, e.type);
+		if (e.ref !== "qq-cdn" || n.startsWith("data:") || !nu(new URL(n))) return n;
+		if ((e.size ?? 0) > K) throw Error("QQ 附件超过 8 MiB");
+		let r = await fetch(n, {
+			redirect: "error",
+			signal: AbortSignal.any([t, AbortSignal.timeout(25e3)])
+		});
+		if (!r.ok || !r.body || Number(r.headers.get("content-length")) > K) throw await r.body?.cancel(), Error("QQ 附件无法读取或超过 8 MiB");
+		let i = [], a = 0;
+		for await (let e of r.body) {
+			if ((a += e.length) > K) throw Error("QQ 附件超过 8 MiB");
+			i.push(e);
+		}
+		let o = r.headers.get("content-type")?.toLowerCase().split(";")[0];
+		return J("data:" + (e.options?.mime || (o && o !== "application/octet-stream" ? o : void 0) || (e.type === "file" ? "application/octet-stream" : void 0)) + ";base64," + Buffer.concat(i).toString("base64"), e.type);
+	}
+	function ou(e, t) {
+		let n = [], r = (e.content ?? "").trim(), i = e.mentions ?? [], a = 0;
+		for (let e of r.matchAll(/<@!?([a-zA-Z0-9_-]{1,128})>|<(?:emoji|face):(\d{1,10})>|@everyone\b/g)) {
+			let o = r.slice(a, e.index);
+			o && n.push(Y.text(o)), a = e.index + e[0].length;
+			let s = e[1];
+			if (s) {
+				let e = i.find((e) => [
+					e.member_openid,
+					e.id,
+					e.user_openid
+				].includes(s));
+				if (e?.is_you || s === t) {
+					if (!n.length) for (; r[a] === " ";) a++;
+					continue;
+				}
+				n.push(Y.at(s, e?.nickname || e?.username));
+			} else e[2] ? n.push(Y.face(e[2])) : n.push(Y.at("all"));
+		}
+		return a < r.length && n.push(Y.text(r.slice(a))), n;
+	}
+	function su(e, t, n, r) {
+		if (!e.messageId || e.author.isBot || e.author.id === n || e.raw.author.bot === !0) return;
+		let i = eu(e), a = ou(e, n);
+		for (let n of e.attachments ?? []) a.push(iu(n, t));
+		if (!a.length) return;
+		let o = e.raw.message_reference?.message_id;
+		return {
+			id: e.messageId,
+			channel: i,
+			author: e.author.id,
+			authorName: e.author.name,
+			quote: typeof o == "string" ? o : r ?? e.refMsgIdx,
+			raw: e.raw,
+			...Y.message(a)
+		};
+	}
+	function cu(e, t) {
+		let n = e.segments ? Y.message(e.segments).segments : [Y.text(e.text)], r = [], i = "";
+		function a() {
+			if (!i.trim()) {
+				i = "";
+				return;
+			}
+			let e = Array.from(i);
+			for (let t = 0; t < e.length; t += 1900) r.push({ content: e.slice(t, t + 1900).join("") });
+			i = "";
+		}
+		let o = t.scope === "channel" || t.scope === "dm";
+		for (let e of n) if (e.type === "text") i += e.text;
+		else if (e.type === "at") {
+			if (!/^[\w-]{1,128}$/.test(e.id)) throw Error("无效的 QQ 提及");
+			i += e.id === "all" ? "@everyone" : "<@" + e.id + ">";
+		} else if (e.type === "face") {
+			if (!/^\d{1,10}$/.test(e.id)) throw Error("QQ 表情需要数字编号");
+			i += "<emoji:" + e.id + ">";
+		} else if (sl(e)) {
+			if (!e.src) throw Error("QQ 发送附件需要 HTTPS 地址或内嵌数据");
+			if (o && (e.type !== "image" || !e.src.startsWith("https:"))) throw Error("频道仅支持 HTTPS 图片和文本");
+			a(), r.push(e);
+		} else if (e.type === "custom") {
+			if (a(), o) throw Error("频道不支持此扩展段");
+			if (e.kind === "qbot:markdown" && e.data.content?.trim()) r.push({
+				content: e.data.content,
+				markdown: !0
+			});
+			else if (e.kind === "qbot:ark" || e.kind === "qbot:embed" || e.kind === "qbot:keyboard") {
+				let t = JSON.parse(e.data.json ?? "null");
+				if (!t || typeof t != "object" || Array.isArray(t)) throw Error("卡片需要 JSON 对象");
+				if (e.kind === "qbot:keyboard") {
+					if (!e.data.content?.trim()) throw Error("按钮消息需要正文");
+					r.push({
+						content: e.data.content,
+						keyboard: t
+					});
+				} else r.push(e.kind === "qbot:ark" ? { ark: t } : { embed: t });
+			} else throw Error("不支持的 QQ 消息段：" + e.kind);
+		}
+		if (a(), !r.length) throw Error("不能发送空消息");
+		return r;
+	}
+	function lu(e, t) {
+		let n = /* @__PURE__ */ new Map();
+		return async (r, i) => {
+			if (!r || typeof r != "object") throw Error("参数无效");
+			let { channel: a, msgId: o, text: s, done: c } = r;
+			if (typeof a != "string" || typeof o != "string" || !o || o.length > 1024 || typeof s != "string" || !s.trim() || s.length > 16e3 || c !== void 0 && typeof c != "boolean") throw Error("需要会话、原消息 ID 和完整文本");
+			t(a);
+			let l = X(a);
+			if (l.scope !== "c2c") throw Error("流式消息仅支持 QQ 私聊");
+			let u = JSON.stringify([a, o]), d = Date.now();
+			for (let [e, t] of n) !t.busy && d >= t.expires && n.delete(e);
+			let f = n.get(u);
+			if (f?.busy) throw Error("请等待上一帧完成");
+			if (!f && n.size >= 128) throw Error("流式会话数量已达上限");
+			let p = f ?? {
+				seq: (Date.now() % 1e8 ^ Math.floor(Math.random() * 65536)) % 65536,
+				index: 0,
+				expires: d + 6e5,
+				busy: !1
+			};
+			p.busy = !0, n.set(u, p);
+			let m = {
+				input_mode: to.REPLACE,
+				input_state: c ? no.DONE : no.GENERATING,
+				content_type: ro.MARKDOWN,
+				content_raw: s,
+				event_id: o,
+				msg_id: o,
+				msg_seq: p.seq,
+				index: p.index++,
+				stream_msg_id: p.messageId
+			};
+			try {
+				let t = await e.request({
+					method: "POST",
+					path: oo(l.id),
+					body: m
+				}, i);
+				if (p.messageId ??= t.id, !p.messageId) throw Error("QQ 未返回流式消息 ID");
+				return c && n.delete(u), {
+					id: p.messageId,
+					index: m.index
+				};
+			} finally {
+				p.busy = !1;
+			}
+		};
+	}
+	function uu(e) {
+		return {
+			base: e ? "https://sandbox.api.sgroup.qq.com" : "https://api.sgroup.qq.com",
+			token: "https://bots.qq.com"
+		};
+	}
+	var du = "pi-bot-qbot/0.1.0";
+	class Z extends Error {
+		status;
+		constructor(e, t) {
+			super("QQ API 请求失败，HTTP " + e + (t ? "，平台错误码 " + t : "")), this.status = e;
+		}
+	}
+	async function ed(e, t, n, r, i) {
+		r.throwIfAborted();
+		let a;
+		try {
+			a = await fetch(e, {
+				method: t,
+				signal: r,
+				redirect: "error",
+				headers: {
+					"Content-Type": "application/json",
+					"User-Agent": du,
+					...i ? { Authorization: "QQBot " + i } : {}
+				},
+				body: n === void 0 ? void 0 : JSON.stringify(n)
+			});
+		} catch {
+			throw r.throwIfAborted(), Error("无法连接 QQ 开放平台");
+		}
+		let o = await a.text(), s;
+		try {
+			s = o ? JSON.parse(o) : {};
+		} catch {
+			throw new Z(a.status);
+		}
+		let c = s?.code ?? s?.err_code;
+		if (!a.ok || typeof c == "number" && c !== 0) throw new Z(a.status, typeof c == "number" ? c : void 0);
+		return s;
+	}
+	function td(e, t) {
+		return t.throwIfAborted(), new Promise((n, r) => {
+			let i = () => r(t.reason);
+			t.addEventListener("abort", i, { once: !0 }), e.then(n, r).finally(() => t.removeEventListener("abort", i));
+		});
+	}
+	function nd(e) {
+		if (!e || typeof e != "object") throw Error("无效的 QQ API 参数");
+		let { method: t, path: n, query: r, body: i } = e;
+		if (![
+			"GET",
+			"POST",
+			"PUT",
+			"PATCH",
+			"DELETE"
+		].includes(t) || typeof n != "string" || n.length > 2048 || !/^\/[a-zA-Z0-9_@.~:-]+(?:\/[a-zA-Z0-9_@.~:-]+)*$/.test(n) || n.includes("..")) throw Error("无效的 QQ API 方法或路径");
+		if (r !== void 0 && (!r || typeof r != "object" || Array.isArray(r) || Object.values(r).some((e) => typeof e != "string"))) throw Error("查询参数应为字符串");
+		if (i !== void 0 && (t === "GET" || t === "DELETE" || !i || typeof i != "object" || Array.isArray(i))) throw Error("无效的请求体");
+		return {
+			method: t,
+			path: n,
+			query: r,
+			body: i
+		};
+	}
+	class rd {
+		appId;
+		secret;
+		owner;
+		urls;
+		cached;
+		pending;
+		constructor(e, t, n, r) {
+			this.appId = e, this.secret = t, this.owner = n, this.urls = r;
+		}
+		clear() {
+			this.cached = void 0;
+		}
+		async token() {
+			return this.owner.throwIfAborted(), this.cached && Date.now() < this.cached.until ? this.cached.token : (this.pending ||= this.issue().finally(() => {
+				this.pending = void 0;
+			}), this.pending);
+		}
+		async issue() {
+			let e = await ed(this.urls.token + "/app/getAppAccessToken", "POST", {
+				appId: this.appId,
+				clientSecret: this.secret
+			}, AbortSignal.any([this.owner, AbortSignal.timeout(15e3)])), t = Number(e?.expires_in ?? 7200), n = e?.access_token;
+			if (typeof n != "string" || !n || !Number.isFinite(t) || t <= 0) throw Error("QQ 鉴权失败，请核对 AppID 和 AppSecret");
+			return this.cached = {
+				token: n,
+				until: Date.now() + 1e3 * (t - Math.min(120, t / 5))
+			}, n;
+		}
+		async request(e, t = this.owner) {
+			let { method: n, path: r, query: i, body: a } = nd(e), o = this.urls.base + r + (i ? "?" + new URLSearchParams(i) : ""), s = AbortSignal.any([
+				this.owner,
+				t,
+				AbortSignal.timeout(r.endsWith("/files") ? 9e4 : 3e4)
+			]);
+			for (let e = 0;; e++) {
+				let t = await td(this.token(), s);
+				try {
+					return await ed(o, n, a, s, t);
+				} catch (n) {
+					if (e || !(n instanceof Z) || n.status !== 401) throw n;
+					this.cached?.token === t && this.clear();
+				}
+			}
+		}
+		async gateway() {
+			let { url: e } = await this.request({
+				method: "GET",
+				path: so()
+			}), t = new URL(e);
+			if (t.username || t.password || !(t.protocol === "wss:" || t.protocol === "ws:" && t.hostname === "127.0.0.1" && this.urls.base.startsWith("http://127.0.0.1:"))) throw Error("无效的 QQ 网关地址");
+			return t.href;
+		}
+	}
+	var id = e("node:async_hooks"), ad = {
+		image: M.IMAGE,
+		video: M.VIDEO,
+		audio: M.VOICE,
+		file: M.FILE
+	}, Q = (e, t) => JSON.stringify([e, t]);
+	function $(e) {
+		return e.scope === "channel" ? function(e) {
+			return `/channels/${e}/messages`;
+		}(e.id) : e.scope === "dm" ? function(e) {
+			return `/dms/${e}/messages`;
+		}(e.id) : function(e, t) {
+			return e === "c2c" ? `/v2/users/${t}/messages` : `/v2/groups/${t}/messages`;
+		}(e.scope, e.id);
+	}
+	function od(e, t) {
+		for (; e.size > t;) e.delete(e.keys().next().value);
+	}
+	class sd {
+		api;
+		markdown;
+		ctx;
+		namespace;
+		current = new id.AsyncLocalStorage();
+		inbox = /* @__PURE__ */ new Map();
+		latest = /* @__PURE__ */ new Map();
+		pending = /* @__PURE__ */ new Map();
+		refs = /* @__PURE__ */ new Map();
+		constructor(e, t, n, r) {
+			this.api = e, this.markdown = t, this.ctx = n, this.namespace = r;
+			let i = n.get(r);
+			for (let e of i ?? []) this.live(e) && this.track(e);
+		}
+		live(e) {
+			return e.at > Date.now() - 36e5;
+		}
+		track(e) {
+			this.inbox.set(Q(e.channel, e.id), e), this.latest.delete(e.channel), this.latest.set(e.channel, e), od(this.inbox, 4096), od(this.latest, 256);
+		}
+		persist() {
+			this.ctx.signal.aborted || this.ctx.set(this.namespace, Array.from(this.latest.values()));
+		}
+		link(e, t, n) {
+			t && this.refs.set(Q(e, t), n), od(this.refs, 2048);
+		}
+		lookup(e, t) {
+			return t ? this.refs.get(Q(e, t)) : void 0;
+		}
+		async receive(e, t, n, r, i) {
+			if (this.inbox.has(Q(e, t))) return;
+			let a = Date.parse(n), o = {
+				channel: e,
+				id: t,
+				at: Number.isFinite(a) ? Math.min(Date.now(), a) : Date.now(),
+				used: 0,
+				seq: Math.floor(Math.random() * 6e4)
+			};
+			return this.track(o), this.persist(), this.link(e, r, t), this.current.run(o, i);
+		}
+		send(e, t) {
+			let n = e.channel, r = this.current.getStore(), i = e.quote ? this.inbox.get(Q(n, e.quote)) : r?.channel === n ? r : this.latest.get(n), a = (this.pending.get(n) ?? Promise.resolve()).catch(() => {}).then(() => this.deliver(e, t, i));
+			return this.pending.set(n, a), a.finally(() => {
+				this.pending.get(n) === a && this.pending.delete(n);
+			});
+		}
+		async upload(e, t, n) {
+			if (e.scope !== "group" && e.scope !== "c2c") throw Error("不支持上传到频道");
+			let r = t.src, i = await this.api.request({
+				method: "POST",
+				path: ao(e.scope, e.id),
+				body: {
+					file_type: ad[t.type],
+					srv_send_msg: !1,
+					...r.startsWith("data:") ? { file_data: r.slice(r.indexOf(",") + 1) } : { url: r },
+					...t.type === "file" ? { file_name: (t.name || "attachment").replace(/[\\/:*?"<>|]/g, "_") } : {}
+				}
+			}, n);
+			if (!i.file_info) throw Error("QQ 未返回文件标识");
+			return i.file_info;
+		}
+		async deliver(e, t, n) {
+			t.throwIfAborted();
+			let r = X(e.channel), i = r.scope === "channel" || r.scope === "dm", a = cu(e, r), o = "";
+			for (let s of a) try {
+				let a = o ? void 0 : e.quote, c = {};
+				"type" in s ? i ? c.image = s.src : (c.media = { file_info: await this.upload(r, s, t) }, c.msg_type = 7) : "content" in s ? (s.keyboard && (c.keyboard = s.keyboard), !i && !a && (s.markdown || this.markdown) ? (c.markdown = { content: s.content }, c.msg_type = 2) : (c.content = s.content, i || (c.msg_type = 0))) : "ark" in s ? (c.ark = s.ark, c.msg_type = 3) : (c.embed = s.embed, c.msg_type = 4), a && (c.message_reference = { message_id: a }), n && this.live(n) && n.used < 4 && (c.msg_id = n.id, n.used++, i || (c.msg_seq = ++n.seq), this.persist());
+				let l = await this.api.request({
+					method: "POST",
+					path: $(r),
+					body: c
+				}, t);
+				if (!l.id) throw Error("QQ 未返回消息 ID");
+				o ||= l.id, this.link(e.channel, l.ext_info?.ref_idx, l.id);
+			} catch (e) {
+				throw o ? Error("部分消息已经发出，后续发送失败，请勿重复发送整条消息") : e;
+			}
+			return { id: o };
+		}
+	}
+	function cd() {
+		let e;
+		return {
+			async listen(t, n, r) {
+				e = Bun.serve({
+					hostname: "127.0.0.1",
+					port: t,
+					maxRequestBodySize: 2097152,
+					async fetch(e) {
+						if (e.method !== "POST" || new URL(e.url).pathname !== n) return new Response(null, { status: 404 });
+						try {
+							let t = await r({
+								body: Buffer.from(await e.arrayBuffer()),
+								headers: Object.fromEntries(e.headers)
+							});
+							return new Response(t.body, {
+								status: t.status,
+								headers: {
+									"Content-Type": "application/json",
+									...t.headers
+								}
+							});
+						} catch {
+							return new Response(null, { status: 400 });
+						}
+					}
+				});
+			},
+			close() {
+				e?.stop(!0);
+			}
+		};
+	}
+	async function ld(e, t, n) {
+		let { bot: r, appId: i, clientSecret: a, transport: o, port: s, guilds: c, sandbox: l } = e.values, u = e.signal;
+		if (o === "Webhook") {
+			if (!Number.isInteger(s)) throw Error("回调端口必须为整数");
+			let t = Promise.withResolvers(), o = new al({
+				accountId: r,
+				appId: i,
+				appSecret: a,
+				port: s,
+				path: "/qbot",
+				server: cd(),
+				abortSignal: u
+			}, {
+				...n,
+				onReady(e) {
+					n.onReady?.(e), t.resolve();
+				}
+			}), c = o.start().catch((e) => {
+				t.reject(e), n.fatal();
+			});
+			e.dispose(async () => {
+				o.stop(), await c;
+			}), await t.promise;
+			return;
+		}
+		let d = 0x6000000 | (c ? 0x40001000 : 0), f = [
+			"gateway",
+			r,
+			i,
+			l,
+			d
+		].join(":"), p = new ec({
+			...n,
+			account: {
+				accountId: r,
+				appId: i,
+				clientSecret: a
+			},
+			abortSignal: u,
+			intents: d,
+			userAgent: "pi-bot-qbot/0.1.0",
+			getAccessToken: () => t.token(),
+			clearTokenCache: () => t.clear(),
+			getGatewayUrl: () => t.gateway(),
+			onDisconnected: (e) => n.disconnect(e.code, e.willReconnect),
+			session: {
+				load() {
+					let t = e.get(f);
+					return t && Date.now() - t.time < 3e5 ? t.session : null;
+				},
+				save(t) {
+					u.aborted || e.set(f, {
+						time: Date.now(),
+						session: t
+					});
+				},
+				clear() {
+					u.aborted || e.set(f, null);
+				}
+			}
+		}).start().catch(() => n.fatal());
+		e.dispose(() => p);
+	}
+	async function ud(e, t = uu(e.values.sandbox === !0)) {
+		let { bot: n, appId: r, clientSecret: i } = e.config, { platform: a, markdown: o, onlyAt: s, guilds: c, inlineMedia: l } = e.values;
+		if (!n || !/^[a-z][a-z0-9_-]{0,63}$/.test(n)) throw Error("无效的 Bot ID");
+		if (!r && !i) return;
+		if (!r || !/^\d{1,32}$/.test(r) || !i || !/^[!-~]{1,256}$/.test(i)) throw Error("请同时填写有效的 AppID 和 AppSecret，或全部留空后扫码");
+		let u = e.get("bound:" + n);
+		if (u && u !== r) throw Error("更换 QQ 账号时请修改 Bot ID，避免混用历史消息");
+		let d = dl(e.values.rooms), f = dl(e.values.users);
+		for (let e of d) X(e);
+		let p = (e) => {
+			let t = X(e);
+			return (c || t.scope === "c2c" || t.scope === "group") && (!d.size || d.has(e)) && (t.scope !== "c2c" || !f.size || f.has(t.id));
+		};
+		function m(e) {
+			if (!p(e)) throw Error("QQ 会话未获准访问");
+		}
+		let h = n + ":" + r + ":" + e.values.sandbox, g = new rd(r, i, e.signal, t), _ = new sd(g, o === !0, e, "messages:" + h), v = !1, y = "连接中", b = "QQ · " + r, x = e.get("own:" + h), S = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map(), w = e.get("contacts:" + h);
+		for (let e of w ?? []) p(e.channel) && S.set(e.channel, e);
+		function ee(t, n) {
+			let r = n.kind === "group" || n.kind === "guild" ? "group" : "private", i = r === "private" ? n.author.name || n.author.id : t;
+			if (S.delete(t), S.set(t, {
+				channel: t,
+				kind: r,
+				name: i
+			}), S.size > 256) {
+				let e = S.keys().next().value;
+				S.delete(e), C.delete(e);
+			}
+			e.set("contacts:" + h, Array.from(S.values()));
+			let a = C.get(t) ?? /* @__PURE__ */ new Map();
+			a.set(n.author.id, {
+				id: n.author.id,
+				name: n.author.name || n.author.id
+			}), a.size > 256 && a.delete(a.keys().next().value), C.set(t, a);
+		}
+		let te = e.bot(n, (e, { signal: t }) => (m(e.channel), _.send(e, t)), {
+			status: () => ({
+				online: v,
+				name: b,
+				detail: y,
+				segments: [
+					"text",
+					"at",
+					"face",
+					"image",
+					"audio",
+					"video",
+					"file",
+					"custom"
+				],
+				forms: [
+					{
+						kind: "qbot:markdown",
+						name: "Markdown",
+						fields: { content: {
+							label: "正文",
+							multiline: !0,
+							required: !0
+						} }
+					},
+					{
+						kind: "qbot:keyboard",
+						name: "按钮消息",
+						fields: {
+							content: {
+								label: "正文",
+								multiline: !0,
+								required: !0
+							},
+							json: {
+								label: "Keyboard JSON",
+								multiline: !0,
+								required: !0
+							}
+						}
+					},
+					...["ark", "embed"].map((e) => ({
+						kind: "qbot:" + e,
+						name: e.toUpperCase(),
+						fields: { json: {
+							label: "卡片 JSON",
+							multiline: !0,
+							required: !0
+						} }
+					}))
+				]
+			}),
+			contacts: () => Array.from(S.values()).reverse(),
+			members: ({ channel: e }) => (m(e), Array.from(C.get(e)?.values() ?? [])),
+			media: (e, { channel: t }, n) => (m(t), !l && e.src ? e.src : au(e, n))
+		});
+		if (a) {
+			let t = (e, t) => g.request(nd(e), t);
+			e.action("api", t), e.handle("qbot.api", (e, { signal: n }) => t(e, n), (e) => e?.bot === n);
+		}
+		e.action("stream", lu(g, m)), e.action("recall", async (e, t) => {
+			let { channel: n, id: r } = e;
+			if (m(n), typeof r != "string" || !/^[-a-zA-Z0-9_=+.]{1,512}$/.test(r) || r.includes("..")) throw Error("无效的消息 ID");
+			return await g.request({
+				method: "DELETE",
+				path: $(X(n)) + "/" + r
+			}, t), { ok: !0 };
+		}), e.action("typing", async (e, t) => {
+			let { channel: n } = e;
+			m(n);
+			let r = X(n);
+			if (r.scope !== "c2c") throw Error("仅私聊支持输入状态");
+			return await g.request({
+				method: "POST",
+				path: $(r),
+				body: {
+					msg_type: 6,
+					input_notify: {
+						input_type: 1,
+						input_second: 30
+					},
+					msg_seq: 1
+				}
+			}, t), { ok: !0 };
+		}), await ld(e, g, {
+			onMessage: async function(t) {
+				if (!e.signal.aborted) try {
+					let e = eu(t);
+					if (!p(e) || f.size && !f.has(t.author.id) || t.kind === "group" && s && t.rawEventType !== "GROUP_AT_MESSAGE_CREATE" && !t.mentions?.some((e) => e.is_you)) return;
+					let n = su(t, !!l, x, _.lookup(e, t.refMsgIdx));
+					if (!n) return;
+					await _.receive(e, t.messageId, t.timestamp, t.msgIdx, () => (ee(e, t), te(n)));
+				} catch {
+					e.signal.aborted || console.warn("QQ 入站消息处理失败", n);
+				}
+			},
+			onInteraction: async function(t, r) {
+				if (e.signal.aborted) return;
+				let { group_openid: i, user_openid: a, channel_id: o, group_member_openid: s } = t, c = i ? "group:" + i : a ? "c2c:" + a : o ? "channel:" + o : "";
+				c && p(c) && (!f.size || f.has(s || a || t.data?.resolved?.user_id || "")) && ((t.type === 11 || t.type === 12) && /^[a-zA-Z0-9_-]+$/.test(t.id) && await g.request({
+					method: "PUT",
+					path: function(e) {
+						return `/interactions/${e}`;
+					}(t.id),
+					body: { code: 0 }
+				}), await e.emit("qbot.interaction", {
+					bot: n,
+					channel: c,
+					event: t,
+					eventId: r
+				}));
+			},
+			onRawEvent: async (t, r, i) => {
+				!e.signal.aborted && a && await e.emit("qbot.event", {
+					bot: n,
+					type: t,
+					data: r,
+					eventId: i
+				});
+			},
+			onReady(t) {
+				let n = t?.user;
+				n?.id && (x = n.id, e.set("own:" + h, x)), n?.username && (b = n.username), v = !0, y = e.values.transport === "Webhook" ? "回调监听中" : "已连接";
+			},
+			onResumed() {
+				v = !0, y = "已恢复连接";
+			},
+			onError() {
+				v || (y = "连接失败，正在重试，请检查凭据和网络");
+			},
+			disconnect(e, t) {
+				v = !1, y = "连接断开 " + e + (t ? "，正在重连" : "");
+			},
+			fatal() {
+				v = !1, y = "连接已终止，请检查权限后重载";
+			}
+		}), e.set("bound:" + n, r);
+	}
+	async function dd(e) {
+		eo(e), await ud(e);
+	}
+	return 0 && (t.exports = { setup: null }), t.exports;
+}

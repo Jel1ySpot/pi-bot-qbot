@@ -1,0 +1,96 @@
+{
+  "api": 1,
+  "id": "pi-bot-qbot",
+  "version": "0.1.0",
+  "name": "QQ 官方机器人",
+  "description": "通过腾讯 QQ 开放平台收发私聊、群聊、频道消息和附件，支持 WebSocket 与 Webhook。",
+  "settings": {
+    "bot": {
+      "label": "Bot ID",
+      "required": true,
+      "default": "qbot",
+      "description": "用于消息中心和插件寻址。更换 AppID 时请使用新的 Bot ID。"
+    },
+    "appId": {
+      "label": "AppID",
+      "description": "扫码接入可留空。请先启用插件，再打开配置扫描二维码。"
+    },
+    "clientSecret": {
+      "label": "AppSecret",
+      "secret": true,
+      "bind": [
+        "appId"
+      ],
+      "description": "QQ 开放平台的机器人密钥（ClientSecret）。"
+    },
+    "sandbox": {
+      "label": "使用沙箱 API",
+      "type": "boolean",
+      "default": false
+    },
+    "transport": {
+      "label": "事件接入",
+      "type": "select",
+      "options": [
+        "WebSocket",
+        "Webhook"
+      ],
+      "default": "WebSocket"
+    },
+    "port": {
+      "label": "本机回调端口",
+      "description": "仅监听 127.0.0.1，反向代理 HTTPS POST /qbot 到此端口。",
+      "type": "number",
+      "min": 1,
+      "max": 65535,
+      "default": 6789,
+      "when": {
+        "key": "transport",
+        "equals": "Webhook"
+      }
+    },
+    "guilds": {
+      "label": "启用频道 @ 和频道私信",
+      "type": "boolean",
+      "default": false
+    },
+    "onlyAt": {
+      "label": "群聊仅接收 @ 本机器人的消息",
+      "type": "boolean",
+      "default": true
+    },
+    "users": {
+      "label": "发送者白名单",
+      "description": "填写发送者 OpenID 或频道用户 ID，逗号或换行分隔。留空不限制。",
+      "type": "textarea"
+    },
+    "rooms": {
+      "label": "会话白名单",
+      "description": "填写 c2c:、group:、channel: 或 dm: 开头的会话地址，逗号或换行分隔。限制收发，留空不限制。",
+      "type": "textarea"
+    },
+    "markdown": {
+      "label": "默认以 Markdown 发送私聊和群聊文本",
+      "type": "boolean",
+      "default": false,
+      "description": "需要平台权限。带引用的消息使用普通文本。"
+    },
+    "inlineMedia": {
+      "label": "按需读取 QQ 媒体",
+      "type": "boolean",
+      "default": true,
+      "description": "消息中心或模型请求时从 QQ 媒体域名读取附件，单条上限 8 MiB。"
+    },
+    "platform": {
+      "label": "开放原生平台 API",
+      "type": "boolean",
+      "default": false,
+      "description": "允许受信任插件及已登录的 Client 调用此账号的 QQ 平台接口。此权限不受消息白名单限制。"
+    }
+  },
+  "files": {
+    "plugin.js": "bb7e10019d46cf10865bec445d40f47bdbde430758e7d33e58ea38e8bce005e6",
+    "assets/qqbot-LICENSE.txt": "45426ad9507fe1b922121f5af6a4669096e721980b4426609a4384da410f5114",
+    "assets/qrcode-LICENSE.txt": "a060a98ea20666c5ce36c08c58fcffd9bbf0562f7de525449bbe1b7cdf4911a8"
+  }
+}

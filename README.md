@@ -1,0 +1,71 @@
+# pi-bot-qbot
+
+[Pi Bot](https://github.com/Jel1ySpot/pi-bot) 的腾讯 QQ 官方机器人适配器。使用 [腾讯官方网关 SDK](https://www.npmjs.com/package/@tencent-connect/qqbot-nodejs) 和 [扫码连接器](https://www.npmjs.com/package/@tencent-connect/qqbot-connector)，参考 [tencent-connect/openclaw-qqbot](https://github.com/tencent-connect/openclaw-qqbot) 的接入方式。运行时只需要 Pi Bot 和 Bun。
+
+## 连接机器人
+
+1. 安装后**先启用插件**。可以把 AppID 和 AppSecret 都留空。未启用的插件不会执行登录代码。
+2. 打开「插件 → QQ 官方机器人 → 设置」，也可以打开「设置 → QQ 官方机器人」。未绑定时会显示二维码。手机 QQ 扫码并选择机器人，确认后自动保存凭据、重新加载适配器。已绑定时点击「重新扫码」可以更新同一账号的凭据。
+3. 也可以手动填写 AppID 和 AppSecret 后保存。请先保存白名单等其他修改，再扫码。如果换账号，需要清空两项凭据并换一个新的 Bot ID 后保存，避免旧会话被其他账号接管。
+4. 在「消息中心」选择对应 Bot。用手机给机器人发私信，或在已授权的群里 @ 它。联系人列表根据已接收的会话生成，群成员列表来自当前运行期的发言者。实际可用的消息范围、主动发送权限、频率和媒体格式由 QQ 开放平台决定。
+
+二维码由服务端本地编码，前端收到 PNG。扫码会话过期后自动换码，五分钟无人确认后结束。关闭配置页、取消或停用插件都会停止轮询。AppSecret 通过宿主的 secret 设置保存，浏览器配置快照只返回保留标记。Pi Bot 的数据库以明文保存配置，请保护数据目录。
+
+## 事件接入
+
+- **WebSocket** 是默认方式。SDK 管理心跳、断线重连、鉴权与会话恢复。仅在需要时开启频道事件。沙箱选项切换 QQ 平台 API 地址。
+- **Webhook** 在 `127.0.0.1:6789/qbot` 接收 POST，可调整端口。请单独反向代理到公网 HTTPS，保留原始请求体和签名头。在开放平台配置回调 URL 和事件订阅。由官方 SDK 处理验证挑战、签名与 ACK。无需暴露 Pi Bot 管理接口。该模式下「回调监听中」只代表本机端口正常。
+- 发送者白名单填写 OpenID，限制接收。会话白名单使用完整会话地址，限制接收与发送。多个值用换行或逗号分隔，留空不限制。默认群聊仅响应 @，关闭后仍需平台实际推送普通群消息。
+
+| 会话 | 地址 |
+| --- | --- |
+| 私聊 | `c2c:<user_openid>` |
+| 群聊 | `group:<group_openid>` |
+| 频道 | `channel:<channel_id>` |
+| 频道私信 | `dm:<guild_id>` |
+
+## 消息与插件
+
+收到的消息通过 `bot.message` 广播。消息携带 `text`、`segments` 和平台原始数据 `raw`。`msg.reply`、`bot.send` 和消息中心共用出站逻辑。发送时优先使用当前回调关联的被动回复 ID，其次使用本会话最近收到的 ID。每条入站消息最多关联四次，最长一小时，超过后使用主动发送。`quote: true` 会额外请求显示引用。混合消息按顺序拆成多次平台请求，后续片段失败时请勿重发整条。
+
+```ts
+ctx.on("bot.message", async (msg, { signal }) => {
+  // 请先限制来源，并确认允许把附件交给外部模型。
+  if (msg.bot !== "qbot" || msg.channel !== "c2c:YOUR_OPENID") return
+  const answer = await ctx.request("agent.run", {
+    model: "remote/vision", input: msg, tools: [], skills: [],
+  }, signal)
+  await msg.reply(answer, { quote: true })
+})
+```
+
+- 私聊、群聊支持文字、提及、表情、图片、语音、视频、文件。上传使用 HTTPS URL 或 Base64 Data URL，按平台权限发送。频道出站限文本和 HTTPS 图片。没有内置音频转码，接收语音优先采用平台提供的 WAV。
+- 传入完整的 `msg` 后，Chat 和 Agent 会按需通过 `bot.media` 读取 QQ 媒体。服务端仅从指定 QQ HTTPS 媒体域名读取，拒绝重定向，受宿主单条 8 MiB 限制。关闭「按需读取 QQ 媒体」后保留远程链接，部分模型要求内嵌数据。
+- 消息中心的扩展段支持 `qbot:markdown`（`content`）、`qbot:ark` 和 `qbot:embed`（`json` 字符串），以及 `qbot:keyboard`（`content` 与 `json`）。按钮交互广播 `qbot.interaction`，携带 `bot`、`channel`、`event` 和 `eventId`。
+- 通过 `ctx.call("pi-bot-qbot", action, body)` 或 `client.call` 调用下列操作。`typing` 参数为 `{ channel }`，`recall` 参数为 `{ channel, id }`。私聊 `stream` 使用 `{ channel, msgId, text, done? }`。按顺序等待每次调用，传入累计完整 Markdown，最后一次传 `done: true`。流式帧直接走平台接口。
+
+## 原生平台 API
+
+「开放原生平台 API」默认关闭。启用后，受信任的插件和已登录的 Client 可使用账号权限调用平台接口，绕过消息白名单。该选项还会把其他网关事件以 `qbot.event` 广播。不要把此接口直接授予未经授权的聊天用户或模型。
+
+```ts
+const guilds = await ctx.request("qbot.api", {
+  bot: "qbot", method: "GET", path: "/users/@me/guilds",
+  query: { limit: "20" },
+})
+```
+
+也可使用 `client.call("pi-bot-qbot", "api", { method, path, query, body })`。仅允许平台相对路径，域名和凭据由适配器管理。
+
+## 开发与安装
+
+在 WSL 中使用 Bun。开发时在 Pi Bot 插件页创建名为 `pi-bot-qbot` 的调试插件，把 `PI_BOT_URL` 和 `PI_BOT_TOKEN` 写入本仓库的 `.env.local`，然后运行 `bun run dev`。开发令牌只用于热同步插件，不是 AppSecret。
+
+```sh
+bun install --frozen-lockfile
+bun test
+bun run build
+bun tests/host.ts
+```
+
+最后一项使用相邻的 `../pi-bot` 或 `PI_BOT_ROOT` 指定的宿主，测试模拟扫码和配置热重载。`dist/` 中有一个 ESM 文件、资源目录和带 SHA-256 的清单。发布后可从 GitHub Raw 安装 `dist/manifest.json`。请一起发布资源目录。
