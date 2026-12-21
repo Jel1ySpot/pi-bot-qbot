@@ -168,7 +168,8 @@ export function incoming(
   }
 }
 
-type TextPart = { content: string; markdown?: boolean } | { ark: object } | { embed: object }
+type TextPart =
+  { content: string; markdown?: boolean; keyboard?: object } | { ark: object } | { embed: object }
 export type Fragment = TextPart | MediaSegment
 export function fragments(message: Outgoing, target: Peer) {
   const parts = message.segments ? h.message(message.segments).segments : [h.text(message.text)]
@@ -204,11 +205,18 @@ export function fragments(message: Outgoing, target: Peer) {
       if (guild) throw Error("频道不支持此扩展段")
       if (part.kind === "qbot:markdown" && part.data.content?.trim())
         out.push({ content: part.data.content, markdown: true })
-      else if (part.kind === "qbot:ark" || part.kind === "qbot:embed") {
+      else if (
+        part.kind === "qbot:ark" ||
+        part.kind === "qbot:embed" ||
+        part.kind === "qbot:keyboard"
+      ) {
         const value = JSON.parse(part.data.json ?? "null")
         if (!value || typeof value !== "object" || Array.isArray(value))
           throw Error("卡片需要 JSON 对象")
-        out.push(part.kind === "qbot:ark" ? { ark: value } : { embed: value })
+        if (part.kind === "qbot:keyboard") {
+          if (!part.data.content?.trim()) throw Error("按钮消息需要正文")
+          out.push({ content: part.data.content, keyboard: value })
+        } else out.push(part.kind === "qbot:ark" ? { ark: value } : { embed: value })
       } else throw Error("不支持的 QQ 消息段：" + part.kind)
     }
   }

@@ -143,6 +143,7 @@ export class Delivery {
             body.msg_type = 7
           }
         } else if ("content" in item) {
+          if (item.keyboard) body.keyboard = item.keyboard
           if (!guild && !quote && (item.markdown || this.markdown)) {
             body.markdown = { content: item.content }
             body.msg_type = 2
@@ -164,9 +165,10 @@ export class Delivery {
           if (!guild) body.msg_seq = ++anchor.seq
           this.persist()
         }
-        const send = () =>
-          this.api.request<MessageResponse>({ method: "POST", path: path(p), body }, signal)
-        const receipt = await send()
+        const receipt = await this.api.request<MessageResponse>(
+          { method: "POST", path: path(p), body },
+          signal,
+        )
         if (!receipt.id) throw Error("QQ 未返回消息 ID")
         first ||= receipt.id
         this.link(m.channel, receipt.ext_info?.ref_idx, receipt.id)

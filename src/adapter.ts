@@ -1,9 +1,10 @@
+import { streams } from "./stream"
 import {
   interactionPath,
   type InboundMessage,
   type InteractionEvent,
 } from "@tencent-connect/qqbot-nodejs/protocol"
-import type { BotContact, Context, Member } from "../pi-bot/sdk"
+import type { BotContact, Context, Member, BotStatus } from "../pi-bot/sdk"
 import { Api, endpoints, platformParams } from "./api"
 import { Delivery, path } from "./outbound"
 import { connect } from "./transport"
@@ -66,7 +67,7 @@ export async function adapter(ctx: Context, urls = endpoints(ctx.values.sandbox 
       return delivery.send(m, signal)
     },
     {
-      status: () => ({
+      status: (): Omit<BotStatus, "contacts"> => ({
         online,
         name,
         detail,
@@ -76,6 +77,14 @@ export async function adapter(ctx: Context, urls = endpoints(ctx.values.sandbox 
             kind: "qbot:markdown",
             name: "Markdown",
             fields: { content: { label: "正文", multiline: true, required: true } },
+          },
+          {
+            kind: "qbot:keyboard",
+            name: "按钮消息",
+            fields: {
+              content: { label: "正文", multiline: true, required: true },
+              json: { label: "Keyboard JSON", multiline: true, required: true },
+            },
           },
           ...["ark", "embed"].map((t) => ({
             kind: "qbot:" + t,
@@ -153,6 +162,7 @@ export async function adapter(ctx: Context, urls = endpoints(ctx.values.sandbox 
       (v) => (v as { bot?: string })?.bot === bot,
     )
   }
+  ctx.action("stream", streams(api, check))
   ctx.action("recall", async (body, signal) => {
     const { channel, id } = body as { channel: string; id: string }
     check(channel)

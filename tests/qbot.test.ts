@@ -335,6 +335,21 @@ test("real gateway handshake, passive reply sequence, media, mentions, blocked u
     expect(bodies.filter((x) => x.path.endsWith("/files")).map((x) => x.body.file_type)).toEqual([
       1, 3, 2, 4,
     ])
+    const stream = f.actions.get("stream")!
+    const request = { channel: "c2c:u", msgId: "m1", text: "first" }
+    const first = await stream(request)
+    await stream({ ...request, text: "first + final", done: true })
+    const [one, two] = bodies.slice(-2)
+    expect(one.path).toBe("/v2/users/u/stream_messages")
+    expect(one.body).toMatchObject({ input_state: 1, index: 0 })
+    expect(two.body).toMatchObject({
+      input_state: 10,
+      index: 1,
+      msg_seq: one.body.msg_seq,
+      stream_msg_id: first.id,
+    })
+    await f.send("group:g", [h.custom("qbot:keyboard", { json: '{"id":"menu"}', content: "pick" })])
+    expect(bodies.at(-1).body.keyboard).toEqual({ id: "menu" })
     await waitUntil(() => frames.some((f) => f.op === 1))
     await f.close()
     await waitUntil(() => disconnected)
