@@ -13,15 +13,12 @@
     },
     "appId": {
       "label": "AppID",
-      "required": true
+      "description": "扫码接入可留空。请先启用插件，再打开配置扫描二维码。"
     },
     "clientSecret": {
       "label": "AppSecret",
-      "required": true,
       "secret": true,
-      "bind": [
-        "appId"
-      ],
+      "bind": ["appId"],
       "description": "QQ 开放平台的机器人密钥（ClientSecret）。"
     },
     "sandbox": {
@@ -32,10 +29,7 @@
     "transport": {
       "label": "事件接入",
       "type": "select",
-      "options": [
-        "WebSocket",
-        "Webhook"
-      ],
+      "options": ["WebSocket", "Webhook"],
       "default": "WebSocket"
     },
     "port": {

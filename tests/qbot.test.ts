@@ -1,0 +1,396 @@
+import { test, expect } from "bun:test"
+import { dispatchEvent } from "@tencent-connect/qqbot-nodejs/protocol"
+import type { QrConnectCallbacks } from "@tencent-connect/qqbot-connector"
+import {
+  h,
+  type Context,
+  type BotOptions,
+  type BotSender,
+  type Incoming,
+  type Meta,
+} from "../pi-bot/sdk"
+import { adapter } from "../src/adapter"
+import { Api, platformParams } from "../src/api"
+import { incoming, readMedia, fragments, peer } from "../src/segments"
+import { registerLogin } from "../src/login"
+
+const credentials = { bot: "qbot", appId: "12345", clientSecret: "test-only" }
+function fixture(config: Record<string, unknown> = {}) {
+  const owner = new AbortController(),
+    store = new Map(),
+    actions = new Map<string, (body?: unknown) => any>()
+  const cleanup: Function[] = []
+  const received: Omit<Incoming, "bot">[] = []
+  const broadcasts: any[] = []
+  let send!: BotSender,
+    options!: BotOptions,
+    listener: ((m: Omit<Incoming, "bot">) => Promise<void>) | undefined
+  const values = {
+    ...credentials,
+    transport: "WebSocket",
+    onlyAt: true,
+    inlineMedia: true,
+    guilds: true,
+    ...config,
+  }
+  const updates: unknown[] = []
+  const ctx = {
+    id: "pi-bot-qbot",
+    config: values,
+    values,
+    signal: owner.signal,
+    get: (k: string) => store.get(k),
+    set: (k: string, v: unknown) => store.set(k, v),
+    dispose: (fn: Function) => cleanup.push(fn),
+    ui: () => {},
+    settings: {
+      get: () => ({ revision: "original" }),
+      update: async (...args: unknown[]) => {
+        updates.push(args)
+      },
+    },
+    action: (name: string, fn: Function) => actions.set(name, fn as any),
+    handle: () => {},
+    emit: async (...args: unknown[]) => {
+      broadcasts.push(args)
+    },
+    bot(id: string, fn: BotSender, opts: BotOptions) {
+      send = fn
+      options = opts
+      return async (m: Omit<Incoming, "bot">) => {
+        received.push(m)
+        await listener?.(m)
+      }
+    },
+  } as unknown as Context
+  return {
+    ctx,
+    store,
+    actions,
+    received,
+    broadcasts,
+    updates,
+    get options() {
+      return options
+    },
+    listen(fn: typeof listener) {
+      listener = fn
+    },
+    send: (channel: string, segments: Parameters<typeof h.message>[0], quote?: string) =>
+      send({ bot: "qbot", channel, quote, ...h.message(segments) }, {
+        signal: owner.signal,
+      } as Meta),
+    async close() {
+      owner.abort()
+      for (const f of cleanup.reverse()) await f()
+    },
+  }
+}
+async function waitUntil(fn: () => unknown) {
+  for (let i = 0; i < 250; i++) {
+    if (fn()) return
+    await Bun.sleep(12)
+  }
+  throw Error("timeout waiting for fixture")
+}
+
+test("QR image only, expiration, cancellation, secret stored server-side with the original revision", async () => {
+  const f = fixture({ appId: "", clientSecret: "" })
+  let cb!: QrConnectCallbacks,
+    stops = 0
+  registerLogin(f.ctx, (callbacks, opts) => {
+    cb = callbacks
+    expect(opts?.displayQrCodeToConsole).toBeFalse()
+    cb.onQrDisplayed?.("https://example.org/qq")
+    return () => {
+      stops++
+    }
+  })
+  const run = f.actions.get("login")!,
+    poll = f.actions.get("login-status")!
+  try {
+    const id = run().id
+    expect(run().id).toBe(id)
+    await waitUntil(() => poll().phase === "waiting")
+    expect(poll().image).toStartWith("data:image/png;base64,")
+    cb.onQrExpired?.()
+    expect(poll().image).toBeUndefined()
+    const old = cb
+    f.actions.get("cancel-login")!({ id })
+    expect(stops).toBe(1)
+    run()
+    old.onSuccess([{ appId: "444", appSecret: "wrong" }])
+    expect(f.updates).toHaveLength(0)
+    cb.onSuccess([{ appId: "123", appSecret: "never-expose" }])
+    expect(JSON.stringify(poll())).not.toContain("never-expose")
+    expect(f.updates).toEqual([
+      ["pi-bot-qbot", { appId: "123", clientSecret: "never-expose" }, "original"],
+    ])
+  } finally {
+    await f.close()
+  }
+  expect(stops).toBe(2)
+})
+test("direct, guild and group segments, names and safe attachments", async () => {
+  const event = dispatchEvent(
+    "GROUP_AT_MESSAGE_CREATE",
+    {
+      id: "m1",
+      group_openid: "g",
+      author: { member_openid: "member" },
+      content: "<@!self> /ask <@p><emoji:42>",
+      mentions: [
+        { id: "self", is_you: true },
+        { id: "p", username: "Alice" },
+      ],
+      attachments: [
+        { content_type: "image/png", url: "//gchat.qpic.cn/p.png" },
+        {
+          content_type: "audio/silk",
+          url: "https://multimedia.nt.qq.com/a",
+          voice_wav_url: "https://multimedia.nt.qq.com/a.wav",
+        },
+        { content_type: "video/mp4", url: "https://example.org/a.mp4" },
+        {
+          content_type: "application/pdf",
+          url: "https://example.org/file.pdf",
+          filename: "file.pdf",
+        },
+      ],
+    },
+    "test",
+  )
+  if (event.action !== "message") throw Error()
+  const result = incoming(event.msg, true)!
+  expect(result.channel).toBe("group:g")
+  expect(result.text).toStartWith("/ask @Alice")
+  expect(result.segments!.map((p) => p.type)).toEqual([
+    "text",
+    "at",
+    "face",
+    "image",
+    "audio",
+    "video",
+    "file",
+  ])
+  expect(result.segments![4]).toMatchObject({
+    src: "https://multimedia.nt.qq.com/a.wav",
+    ref: "qq-cdn",
+  })
+  const foreign = "https://multimedia.nt.qq.com.example.org/file"
+  expect(
+    await readMedia({ type: "file", src: foreign, ref: "qq-cdn" }, AbortSignal.timeout(1000)),
+  ).toBe(foreign)
+  expect(() => peer("group:../abc")).toThrow()
+  expect(() => platformParams({ method: "GET", path: "//example.org/" })).toThrow()
+  expect(() =>
+    fragments(
+      {
+        bot: "qbot",
+        channel: "dm:u",
+        ...h.message([h.text("a"), h.audio("https://example.org/audio")]),
+      },
+      peer("dm:u"),
+    ),
+  ).toThrow()
+  for (const [type, channel] of [
+    ["AT_MESSAGE_CREATE", "channel:c"],
+    ["DIRECT_MESSAGE_CREATE", "dm:g"],
+  ] as const) {
+    const ev = dispatchEvent(
+      type,
+      {
+        id: "m",
+        author: { id: "u" },
+        channel_id: "c",
+        guild_id: "g",
+        content: "hi",
+        message_reference: { message_id: "first" },
+      },
+      "test",
+    )
+    expect(ev.action === "message" && incoming(ev.msg, true)).toMatchObject({
+      channel,
+      quote: "first",
+    })
+  }
+})
+test("singleflight access_token, retry on 401 and error redaction", async () => {
+  let tokens = 0
+  const s = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch(req) {
+      if (req.url.endsWith("getAppAccessToken"))
+        return Response.json({ access_token: "token" + ++tokens, expires_in: "7200" })
+      if (req.url.endsWith("/err"))
+        return Response.json({ code: 99, message: "sensitive" }, { status: 403 })
+      if (req.headers.get("Authorization") === "QQBot token1")
+        return new Response("", { status: 401 })
+      return Response.json({ ok: true })
+    },
+  })
+  try {
+    const api = new Api("123", "secret", new AbortController().signal, {
+      token: s.url.origin,
+      base: s.url.origin,
+    })
+    await Promise.all(
+      Array.from({ length: 5 }, () => api.request({ method: "GET", path: "/test" })),
+    )
+    expect(tokens).toBe(2)
+    await expect(api.request({ method: "GET", path: "/err" })).rejects.toThrow(
+      "QQ API 请求失败，HTTP 403，平台错误码 99",
+    )
+  } finally {
+    s.stop(true)
+  }
+})
+test("real gateway handshake, passive reply sequence, media, mentions, blocked users and shutdown", async () => {
+  const f = fixture({ users: "u", rooms: "c2c:u,group:g" })
+  const bodies: any[] = [],
+    frames: any[] = []
+  let disconnected = false
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    async fetch(req, s) {
+      const path = new URL(req.url).pathname
+      if (path === "/ws" && s.upgrade(req)) return
+      if (path === "/app/getAppAccessToken")
+        return Response.json({ access_token: "gateway-token", expires_in: 7200 })
+      if (req.headers.get("Authorization") !== "QQBot gateway-token")
+        return new Response("", { status: 403 })
+      if (path === "/gateway") return Response.json({ url: "ws://127.0.0.1:" + s.port + "/ws" })
+      const body = await req.json()
+      bodies.push({ path, body })
+      return Response.json(
+        path.endsWith("/files") ? { file_info: "upload" } : { id: "reply-" + bodies.length },
+      )
+    },
+    websocket: {
+      open(ws) {
+        ws.send(JSON.stringify({ op: 10, d: { heartbeat_interval: 800 } }))
+      },
+      close() {
+        disconnected = true
+      },
+      message(ws, data) {
+        const frame = JSON.parse(String(data))
+        frames.push(frame)
+        if (frame.op === 1) ws.send(JSON.stringify({ op: 11, d: null }))
+        if (frame.op !== 2) return
+        let seq = 0
+        const emit = (t: string, d: unknown) => ws.send(JSON.stringify({ op: 0, t, d, s: ++seq }))
+        emit("READY", { session_id: "session", user: { id: "self", username: "My Bot" } })
+        const msg = {
+          id: "m1",
+          author: { user_openid: "u" },
+          content: "hello",
+          timestamp: new Date().toISOString(),
+        }
+        emit("C2C_MESSAGE_CREATE", msg)
+        emit("C2C_MESSAGE_CREATE", msg)
+        emit("C2C_MESSAGE_CREATE", { ...msg, id: "m2", author: { user_openid: "blocked" } })
+        const group = { ...msg, id: "m3", group_openid: "g", author: { member_openid: "u" } }
+        emit("GROUP_MESSAGE_CREATE", group)
+        emit("GROUP_AT_MESSAGE_CREATE", { ...group, id: "m4" })
+      },
+    },
+  })
+  try {
+    f.listen(async (m) => {
+      if (m.channel === "c2c:u")
+        await f.send(m.channel, [h.text("answer"), h.image("data:image/png;base64,AQID")])
+    })
+    await adapter(f.ctx, { base: server.url.origin, token: server.url.origin })
+    await waitUntil(() => bodies.length === 3)
+    expect(frames[0].d.token).toBe("QQBot gateway-token")
+    expect(f.options.status?.().online).toBeTrue()
+    expect(f.received.map((m) => m.id)).toEqual(["m1", "m4"])
+    expect(bodies[0].body).toMatchObject({ msg_id: "m1", msg_type: 0, content: "answer" })
+    expect(bodies[0].body.message_reference).toBeUndefined()
+    expect(bodies[1]).toMatchObject({
+      path: "/v2/users/u/files",
+      body: { file_type: 1, file_data: "AQID", srv_send_msg: false },
+    })
+    expect(bodies[2].body).toMatchObject({
+      media: { file_info: "upload" },
+      msg_type: 7,
+      msg_id: "m1",
+      msg_seq: bodies[0].body.msg_seq + 1,
+    })
+    await f.send("group:g", [h.at("u"), h.face("3")], "m4")
+    expect(bodies[3]).toMatchObject({
+      path: "/v2/groups/g/messages",
+      body: { msg_id: "m4", content: "<@u><emoji:3>", message_reference: { message_id: "m4" } },
+    })
+    expect(() => f.send("c2c:blocked", [h.text("x")])).toThrow()
+    for (const part of [
+      h.audio("https://example.org/audio"),
+      h.video("https://example.org/video"),
+      h.file("https://example.org/file", "a.pdf"),
+    ])
+      await f.send("group:g", [part])
+    expect(bodies.filter((x) => x.path.endsWith("/files")).map((x) => x.body.file_type)).toEqual([
+      1, 3, 2, 4,
+    ])
+    await waitUntil(() => frames.some((f) => f.op === 1))
+    await f.close()
+    await waitUntil(() => disconnected)
+  } finally {
+    if (!f.ctx.signal.aborted) await f.close()
+    server.stop(true)
+  }
+}, 12000)
+
+test("Webhook validation, signature enforcement, deduplication and release of the port", async () => {
+  const { ed25519Sign } = await import("@tencent-connect/qqbot-nodejs/protocol")
+  const probe = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response() })
+  const port = probe.port!
+  await probe.stop(true)
+  const f = fixture({ transport: "Webhook", port })
+  const url = "http://127.0.0.1:" + port + "/qbot"
+  try {
+    await adapter(f.ctx)
+    const t = String(Math.floor(Date.now() / 1000))
+    const send = (body: string, sign: boolean) =>
+      fetch(url, {
+        method: "POST",
+        body,
+        headers: sign
+          ? {
+              "X-Signature-Timestamp": t,
+              "X-Signature-Ed25519": ed25519Sign(credentials.clientSecret, Buffer.from(t + body)),
+            }
+          : {},
+      })
+    const challenge = await send(
+      JSON.stringify({ op: 13, d: { plain_token: "ping", event_ts: t } }),
+      false,
+    )
+    expect(await challenge.json()).toMatchObject({
+      plain_token: "ping",
+      signature: ed25519Sign(credentials.clientSecret, Buffer.from(t + "ping")),
+    })
+    const packet = JSON.stringify({
+      op: 0,
+      t: "C2C_MESSAGE_CREATE",
+      d: {
+        id: "id-1",
+        author: { user_openid: "friend" },
+        content: "测试",
+        timestamp: new Date().toISOString(),
+      },
+    })
+    expect((await send(packet, false)).status).toBe(401)
+    expect(f.received).toHaveLength(0)
+    expect(await (await send(packet, true)).json()).toEqual({ op: 12, d: 0 })
+    await send(packet, true)
+    expect(f.received.map((m) => m.text)).toEqual(["测试"])
+  } finally {
+    await f.close()
+  }
+  const bound = Bun.serve({ hostname: "127.0.0.1", port, fetch: () => new Response() })
+  await bound.stop(true)
+})

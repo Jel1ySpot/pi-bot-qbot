@@ -28,6 +28,23 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     {
       name: "pi-bot-package",
+      async renderChunk(code) {
+        // Keep all server imports inside a lazy CommonJS factory. WebUI only runs mount.
+        const server = await Bun.build({
+          entrypoints: ["src/server.ts"],
+          target: "node", external:["ws"],
+          format: "cjs",
+          minify: mode === "production",
+          throw: true,
+        })
+        if (server.outputs.length !== 1) throw Error("需要单一服务端包")
+        return (
+          code +
+          "\nfunction qbotServer(){ const require=import.meta.require;const module={exports:{}};const exports=module.exports;\n" +
+          (await server.outputs[0].text()) +
+          "\nreturn module.exports; }\n"
+        )
+      },
       async generateBundle(_, bundle) {
         const js = bundle["plugin.js"]
         if (Object.keys(bundle).length !== 1 || js?.type !== "chunk")
