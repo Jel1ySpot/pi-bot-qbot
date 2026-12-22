@@ -1,5 +1,6 @@
 // Run the published files outside the repository, without Bun or project dependencies in the host.
 import assert from "node:assert/strict"
+import { ed25519Sign } from "@tencent-connect/qqbot-nodejs/protocol"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
@@ -56,6 +57,40 @@ try {
   })
   assert.equal(response.status, 200)
   assert.equal(((await response.json()) as { plain_token: string }).plain_token, "ping")
+  // QQ can send an @ event without any text or mention metadata.
+  const timestamp = String(Math.floor(Date.now() / 1000))
+  const body = JSON.stringify({
+    op: 0,
+    t: "GROUP_AT_MESSAGE_CREATE",
+    d: {
+      id: "mention-only",
+      group_openid: "room",
+      author: { member_openid: "member" },
+      content: "",
+      timestamp: new Date().toISOString(),
+    },
+  })
+  const ack = await fetch(url, {
+    method: "POST",
+    body,
+    headers: {
+      "X-Signature-Timestamp": timestamp,
+      "X-Signature-Ed25519": ed25519Sign("test-credential", Buffer.from(timestamp + body)),
+    },
+  })
+  assert.equal(ack.status, 200)
+  const address = { bot: "qbot", channel: "group:room" }
+  for (let i = 0; i < 100; i++) {
+    const rows = await client.call("bot-inbox", "messages", address)
+    if (rows.length) {
+      assert.equal(rows[0].id, "mention-only")
+      assert.equal(rows[0].text, "@机器人")
+      assert.deepEqual(rows[0].segments, [{ type: "at", id: "12345", name: "机器人" }])
+      break
+    }
+    if (i === 99) throw Error("Pure mention missing from inbox")
+    await Bun.sleep(10)
+  }
   const unsigned = await fetch(url, { method: "POST", body: '{"op":0}' })
   assert.equal(unsigned.status, 401)
   const oversized = await fetch(url, { method: "POST", body: "x".repeat(2 * 1024 * 1024 + 1) })

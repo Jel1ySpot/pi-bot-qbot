@@ -2903,7 +2903,7 @@ async function t() {
 		}, e.rawSplit = function(t) {
 			return e.fromArray(d(t, s.isKanjiModeEnabled()));
 		};
-	}), N = h(function(e) {
+	}), ot = h(function(e) {
 		var t = E(), n = re(), r = ie(), i = D(), a = ae(), o = O(), s = oe(), c = k(), l = ce(), u = ue(), d = de(), f = M(), p = at();
 		function m(e, t) {
 			let n = e.size, r = o.getPositions(t);
@@ -2999,7 +2999,7 @@ async function t() {
 			let i = n.M, a, o;
 			return typeof r < "u" && (i = n.from(r.errorCorrectionLevel, n.M), a = u.from(r.version), o = s.from(r.maskPattern), r.toSJISFunc && t.setToSJISFunction(r.toSJISFunc)), S(e, a, i, o);
 		};
-	}), ot = h(function(e, n) {
+	}), st = h(function(e, n) {
 		var r = t("util"), i = t("stream"), a = n.exports = function() {
 			i.call(this), this._buffers = [], this._buffered = 0, this._reads = [], this._paused = !1, this._encoding = "utf8", this.writable = !0;
 		};
@@ -3046,7 +3046,7 @@ async function t() {
 				this.emit("error", e);
 			}
 		};
-	}), st = h(function(e) {
+	}), ct = h(function(e) {
 		var t = [
 			{
 				x: [0],
@@ -3125,13 +3125,13 @@ async function t() {
 				return o * 4 + c * e * 4;
 			};
 		};
-	}), ct = h(function(e, t) {
+	}), N = h(function(e, t) {
 		t.exports = function(e, t, n) {
 			let r = e + t - n, i = Math.abs(r - e), a = Math.abs(r - t), o = Math.abs(r - n);
 			return i <= a && i <= o ? e : a <= o ? t : n;
 		};
 	}), P = h(function(e, t) {
-		var n = st(), r = ct();
+		var n = ct(), r = N();
 		function i(e, t, n) {
 			let r = e * t;
 			return n !== 8 && (r = Math.ceil(r / (8 / n))), r;
@@ -3199,7 +3199,7 @@ async function t() {
 			this.write(n), r.lineIndex++, r.lineIndex >= r.height ? (this._lastLine = null, this._imageIndex++, r = this._images[this._imageIndex]) : this._lastLine = n, r ? this.read(r.byteWidth + 1, this._reverseFilterLine.bind(this)) : (this._lastLine = null, this.complete());
 		};
 	}), lt = h(function(e, n) {
-		var r = t("util"), i = ot(), a = P(), o = n.exports = function(e) {
+		var r = t("util"), i = st(), a = P(), o = n.exports = function(e) {
 			i.call(this);
 			let t = [], n = this;
 			this._filter = new a(e, {
@@ -3382,7 +3382,7 @@ async function t() {
 			this._crc.write(e), this._hasIEND = !0, this._handleChunkEnd(), this.finished && this.finished();
 		};
 	}), en = h(function(e) {
-		var t = st(), n = [
+		var t = ct(), n = [
 			function() {},
 			function(e, t, n, r) {
 				if (r === t.length) throw Error("Ran out of data");
@@ -3521,7 +3521,7 @@ async function t() {
 			return c === 3 ? n(e, d, o, s, u) : (l && r(e, d, o, s, l), a !== 8 && (a === 16 && (d = Buffer.alloc(o * s * 4)), i(e, d, o, s, a))), d;
 		};
 	}), nn = h(function(e, n) {
-		var r = t("util"), i = t("zlib"), a = ot(), o = lt(), s = dt(), c = en(), l = tn(), u = n.exports = function(e) {
+		var r = t("util"), i = t("zlib"), a = st(), o = lt(), s = dt(), c = en(), l = tn(), u = n.exports = function(e) {
 			a.call(this), this._parser = new s(e, {
 				read: this.read.bind(this),
 				error: this._handleError.bind(this),
@@ -3639,7 +3639,7 @@ async function t() {
 			return u;
 		};
 	}), an = h(function(e, t) {
-		var n = ct(), r = {
+		var n = N(), r = {
 			0: function(e, t, n, r, i) {
 				for (let a = 0; a < n; a++) r[i + a] = e[t + a];
 			},
@@ -4188,7 +4188,7 @@ async function t() {
 			return a.toDataURL(o, s.quality);
 		};
 	}), dr = h(function(e) {
-		var t = ne(), n = N(), r = ur(), i = cr();
+		var t = ne(), n = ot(), r = ur(), i = cr();
 		function a(e, r, i, a, o) {
 			let s = [].slice.call(arguments, 1), c = s.length, l = typeof s[c - 1] == "function";
 			if (!l && !t()) throw Error("Callback required as last argument");
@@ -4216,7 +4216,7 @@ async function t() {
 			return i.render(e, n);
 		});
 	}), ei = h(function(e) {
-		var t = ne(), n = N(), r = rr(), i = ir(), a = sr(), o = lr();
+		var t = ne(), n = ot(), r = rr(), i = ir(), a = sr(), o = lr();
 		function s(e, n, r) {
 			if (typeof e > "u") throw Error("String required as first argument");
 			if (typeof r > "u" && (r = n, n = {}), typeof r != "function") {
@@ -5265,7 +5265,7 @@ async function t() {
 					maxPayload: n.maxPayload,
 					skipUTF8Validation: n.skipUTF8Validation
 				}), i = new g(e, this._extensions, n.generateMask);
-				this._receiver = r, this._sender = i, this._socket = e, r[T] = this, i[T] = this, e[T] = this, r.on("conclude", ue), r.on("drain", de), r.on("error", et), r.on("message", nt), r.on("ping", rt), r.on("pong", at), i.onerror = ot, e.setTimeout && e.setTimeout(0), e.setNoDelay && e.setNoDelay(), t.length > 0 && e.unshift(t), e.on("close", ct), e.on("data", P), e.on("end", lt), e.on("error", F), this._readyState = k.OPEN, this.emit("open");
+				this._receiver = r, this._sender = i, this._socket = e, r[T] = this, i[T] = this, e[T] = this, r.on("conclude", ue), r.on("drain", de), r.on("error", et), r.on("message", nt), r.on("ping", rt), r.on("pong", at), i.onerror = st, e.setTimeout && e.setTimeout(0), e.setNoDelay && e.setNoDelay(), t.length > 0 && e.unshift(t), e.on("close", N), e.on("data", P), e.on("end", lt), e.on("error", F), this._readyState = k.OPEN, this.emit("open");
 			}
 			emitClose() {
 				this._socket ? (this._extensions[m.extensionName] && this._extensions[m.extensionName].cleanup(), this._receiver.removeAllListeners(), this._readyState = k.CLOSED, this.emit("close", this._closeCode, this._closeMessage)) : (this._readyState = k.CLOSED, this.emit("close", this._closeCode, this._closeMessage));
@@ -5273,7 +5273,7 @@ async function t() {
 			close(e, t) {
 				this.readyState !== k.CLOSED && (this.readyState === k.CONNECTING ? j(this, this._req, "WebSocket was closed before the connection was established") : this.readyState === k.CLOSING ? this._closeFrameSent && (this._closeFrameReceived || this._receiver._writableState.errorEmitted) && this._socket.end() : (this._sender.close(e, t, !this._isServer, (e) => {
 					e || (this._closeFrameSent = !0, (this._closeFrameReceived || this._receiver._writableState.errorEmitted) && this._socket.end());
-				}), this._readyState = k.CLOSING, st(this)));
+				}), this._readyState = k.CLOSING, ct(this)));
 			}
 			pause() {
 				this.readyState !== k.CONNECTING && this.readyState !== k.CLOSED && (this._paused = !0, this._socket.pause());
@@ -5553,7 +5553,7 @@ async function t() {
 		}
 		function ue(e, t) {
 			let n = this[T];
-			n._closeFrameReceived = !0, n._closeCode = e, t.length === 0 ? n._closeMessage = b : (n._closeMessage = Buffer.allocUnsafeSlow(t.length), n._closeMessage.set(t)), n._socket[T] !== void 0 && (n._socket.removeListener("data", P), process.nextTick(N, n._socket), e === 1005 ? n.close() : n.close(e, t));
+			n._closeFrameReceived = !0, n._closeCode = e, t.length === 0 ? n._closeMessage = b : (n._closeMessage = Buffer.allocUnsafeSlow(t.length), n._closeMessage.set(t)), n._socket[T] !== void 0 && (n._socket.removeListener("data", P), process.nextTick(ot, n._socket), e === 1005 ? n.close() : n.close(e, t));
 		}
 		function de() {
 			let e = this[T];
@@ -5561,7 +5561,7 @@ async function t() {
 		}
 		function et(e) {
 			let t = this[T];
-			t._socket[T] !== void 0 && (t._socket.removeListener("data", P), process.nextTick(N, t._socket), t.close(e[w])), t._errorEmitted || (t._errorEmitted = !0, t.emit("error", e));
+			t._socket[T] !== void 0 && (t._socket.removeListener("data", P), process.nextTick(ot, t._socket), t.close(e[w])), t._errorEmitted || (t._errorEmitted = !0, t.emit("error", e));
 		}
 		function tt() {
 			this[T].emitClose();
@@ -5579,19 +5579,19 @@ async function t() {
 		function at(e) {
 			this[T].emit("pong", e);
 		}
-		function N(e) {
+		function ot(e) {
 			e.resume();
 		}
-		function ot(e) {
-			let t = this[T];
-			t.readyState !== k.CLOSED && (t.readyState === k.OPEN && (t._readyState = k.CLOSING, st(t)), this._socket.end(), t._errorEmitted || (t._errorEmitted = !0, t.emit("error", e)));
-		}
 		function st(e) {
+			let t = this[T];
+			t.readyState !== k.CLOSED && (t.readyState === k.OPEN && (t._readyState = k.CLOSING, ct(t)), this._socket.end(), t._errorEmitted || (t._errorEmitted = !0, t.emit("error", e)));
+		}
+		function ct(e) {
 			e._closeTimer = setTimeout(e._socket.destroy.bind(e._socket), e._closeTimeout);
 		}
-		function ct() {
+		function N() {
 			let e = this[T];
-			if (this.removeListener("close", ct), this.removeListener("data", P), this.removeListener("end", lt), e._readyState = k.CLOSING, !this._readableState.endEmitted && !e._closeFrameReceived && !e._receiver._writableState.errorEmitted && this._readableState.length !== 0) {
+			if (this.removeListener("close", N), this.removeListener("data", P), this.removeListener("end", lt), e._readyState = k.CLOSING, !this._readableState.endEmitted && !e._closeFrameReceived && !e._receiver._writableState.errorEmitted && this._readableState.length !== 0) {
 				let t = this.read(this._readableState.length);
 				e._receiver.write(t);
 			}
@@ -5872,7 +5872,7 @@ async function t() {
 			} else y(n, r, i, a);
 		}
 	}), di = {};
-	g(di, { setup: () => ap }), n.exports = p(di);
+	g(di, { setup: () => op }), n.exports = p(di);
 	var ea = f(te(), 1), ta = f(t("node:crypto"), 1), na = f(t("node:https"), 1), ra = {
 		production: "q.qq.com",
 		test: "test.q.qq.com"
@@ -7201,23 +7201,40 @@ async function t() {
 		}
 		return a < r.length && n.push(Z.text(r.slice(a))), n;
 	}
-	function cd(e, t, n, r) {
+	function cd(e, t, n) {
+		if (e.kind !== "group" || e.attachments?.length) return;
+		let r = (e.content ?? "").trim(), i = /^<@!?([a-zA-Z0-9_-]{1,128})>$/.exec(r)?.[1];
+		if (r && !i) return;
+		let a = e.mentions?.find((e) => e.is_you);
+		if (i) {
+			if (i !== t && i !== n && ![
+				a?.member_openid,
+				a?.id,
+				a?.user_openid
+			].includes(i)) return;
+		} else if (!a && e.rawEventType !== "GROUP_AT_MESSAGE_CREATE") return;
+		let o = i || a?.member_openid || a?.id || a?.user_openid || t || n;
+		if (o) return Z.at(o, a?.nickname || a?.username || "机器人");
+	}
+	function ld(e, t, n, r, i) {
 		if (!e.messageId || e.author.isBot || e.author.id === n || e.raw.author.bot === !0) return;
-		let i = td(e), a = sd(e, n);
-		for (let n of e.attachments ?? []) a.push(ad(n, t));
-		if (!a.length) return;
-		let o = e.raw.message_reference?.message_id;
+		let a = td(e), o = cd(e, n, i?.appId);
+		if (e.kind === "group" && i?.onlyAt && !o && e.rawEventType !== "GROUP_AT_MESSAGE_CREATE" && !e.mentions?.some((e) => e.is_you)) return;
+		let s = o ? [o] : sd(e, n);
+		for (let n of e.attachments ?? []) s.push(ad(n, t));
+		if (!s.length) return;
+		let c = e.raw.message_reference?.message_id;
 		return {
 			id: e.messageId,
-			channel: i,
+			channel: a,
 			author: e.author.id,
 			authorName: e.author.name,
-			quote: typeof o == "string" ? o : r ?? e.refMsgIdx,
+			quote: typeof c == "string" ? c : r ?? e.refMsgIdx,
 			raw: e.raw,
-			...Z.message(a)
+			...Z.message(s)
 		};
 	}
-	function ld(e, t) {
+	function ud(e, t) {
 		let n = e.segments ? Z.message(e.segments).segments : [Z.text(e.text)], r = [], i = "";
 		function a() {
 			if (!i.trim()) {
@@ -7261,7 +7278,7 @@ async function t() {
 		if (a(), !r.length) throw Error("不能发送空消息");
 		return r;
 	}
-	function ud(e, t) {
+	function dd(e, t) {
 		let n = /* @__PURE__ */ new Map();
 		return async (r, i) => {
 			if (!r || typeof r != "object") throw Error("参数无效");
@@ -7309,20 +7326,20 @@ async function t() {
 			}
 		};
 	}
-	function dd(e) {
+	function ef(e) {
 		return {
 			base: e ? "https://sandbox.api.sgroup.qq.com" : "https://api.sgroup.qq.com",
 			token: "https://bots.qq.com"
 		};
 	}
-	var ef = "pi-bot-qbot/0.1.1";
-	class tf extends Error {
+	var tf = "pi-bot-qbot/0.1.1";
+	class nf extends Error {
 		status;
 		constructor(e, t) {
 			super("QQ API 请求失败，HTTP " + e + (t ? "，平台错误码 " + t : "")), this.status = e;
 		}
 	}
-	async function nf(e, t, n, r, i) {
+	async function rf(e, t, n, r, i) {
 		r.throwIfAborted();
 		let a;
 		try {
@@ -7332,7 +7349,7 @@ async function t() {
 				redirect: "error",
 				headers: {
 					"Content-Type": "application/json",
-					"User-Agent": ef,
+					"User-Agent": tf,
 					...i ? { Authorization: "QQBot " + i } : {}
 				},
 				body: n === void 0 ? void 0 : JSON.stringify(n)
@@ -7344,19 +7361,19 @@ async function t() {
 		try {
 			s = o ? JSON.parse(o) : {};
 		} catch {
-			throw new tf(a.status);
+			throw new nf(a.status);
 		}
 		let c = s?.code ?? s?.err_code;
-		if (!a.ok || typeof c == "number" && c !== 0) throw new tf(a.status, typeof c == "number" ? c : void 0);
+		if (!a.ok || typeof c == "number" && c !== 0) throw new nf(a.status, typeof c == "number" ? c : void 0);
 		return s;
 	}
-	function rf(e, t) {
+	function af(e, t) {
 		return t.throwIfAborted(), new Promise((n, r) => {
 			let i = () => r(t.reason);
 			t.addEventListener("abort", i, { once: !0 }), e.then(n, r).finally(() => t.removeEventListener("abort", i));
 		});
 	}
-	function af(e) {
+	function of(e) {
 		if (!e || typeof e != "object") throw Error("无效的 QQ API 参数");
 		let { method: t, path: n, query: r, body: i } = e;
 		if (![
@@ -7375,7 +7392,7 @@ async function t() {
 			body: i
 		};
 	}
-	class of {
+	class sf {
 		appId;
 		secret;
 		owner;
@@ -7394,7 +7411,7 @@ async function t() {
 			}), this.pending);
 		}
 		async issue() {
-			let e = await nf(this.urls.token + "/app/getAppAccessToken", "POST", {
+			let e = await rf(this.urls.token + "/app/getAppAccessToken", "POST", {
 				appId: this.appId,
 				clientSecret: this.secret
 			}, AbortSignal.any([this.owner, AbortSignal.timeout(15e3)])), t = Number(e?.expires_in ?? 7200), n = e?.access_token;
@@ -7405,17 +7422,17 @@ async function t() {
 			}, n;
 		}
 		async request(e, t = this.owner) {
-			let { method: n, path: r, query: i, body: a } = af(e), o = this.urls.base + r + (i ? "?" + new URLSearchParams(i) : ""), s = AbortSignal.any([
+			let { method: n, path: r, query: i, body: a } = of(e), o = this.urls.base + r + (i ? "?" + new URLSearchParams(i) : ""), s = AbortSignal.any([
 				this.owner,
 				t,
 				AbortSignal.timeout(r.endsWith("/files") ? 9e4 : 3e4)
 			]);
 			for (let e = 0;; e++) {
-				let t = await rf(this.token(), s);
+				let t = await af(this.token(), s);
 				try {
-					return await nf(o, n, a, s, t);
+					return await rf(o, n, a, s, t);
 				} catch (n) {
-					if (e || !(n instanceof tf) || n.status !== 401) throw n;
+					if (e || !(n instanceof nf) || n.status !== 401) throw n;
 					this.cached?.token === t && this.clear();
 				}
 			}
@@ -7429,13 +7446,13 @@ async function t() {
 			return t.href;
 		}
 	}
-	var sf = t("node:async_hooks"), cf = {
+	var cf = t("node:async_hooks"), lf = {
 		image: H.IMAGE,
 		video: H.VIDEO,
 		audio: H.VOICE,
 		file: H.FILE
 	}, $ = (e, t) => JSON.stringify([e, t]);
-	function lf(e) {
+	function uf(e) {
 		return e.scope === "channel" ? function(e) {
 			return `/channels/${e}/messages`;
 		}(e.id) : e.scope === "dm" ? function(e) {
@@ -7444,15 +7461,15 @@ async function t() {
 			return e === "c2c" ? `/v2/users/${t}/messages` : `/v2/groups/${t}/messages`;
 		}(e.scope, e.id);
 	}
-	function uf(e, t) {
+	function df(e, t) {
 		for (; e.size > t;) e.delete(e.keys().next().value);
 	}
-	class df {
+	class ep {
 		api;
 		markdown;
 		ctx;
 		namespace;
-		current = new sf.AsyncLocalStorage();
+		current = new cf.AsyncLocalStorage();
 		inbox = /* @__PURE__ */ new Map();
 		latest = /* @__PURE__ */ new Map();
 		pending = /* @__PURE__ */ new Map();
@@ -7466,13 +7483,13 @@ async function t() {
 			return e.at > Date.now() - 36e5;
 		}
 		track(e) {
-			this.inbox.set($(e.channel, e.id), e), this.latest.delete(e.channel), this.latest.set(e.channel, e), uf(this.inbox, 4096), uf(this.latest, 256);
+			this.inbox.set($(e.channel, e.id), e), this.latest.delete(e.channel), this.latest.set(e.channel, e), df(this.inbox, 4096), df(this.latest, 256);
 		}
 		persist() {
 			this.ctx.signal.aborted || this.ctx.set(this.namespace, Array.from(this.latest.values()));
 		}
 		link(e, t, n) {
-			t && this.refs.set($(e, t), n), uf(this.refs, 2048);
+			t && this.refs.set($(e, t), n), df(this.refs, 2048);
 		}
 		lookup(e, t) {
 			return t ? this.refs.get($(e, t)) : void 0;
@@ -7500,7 +7517,7 @@ async function t() {
 				method: "POST",
 				path: lo(e.scope, e.id),
 				body: {
-					file_type: cf[t.type],
+					file_type: lf[t.type],
 					srv_send_msg: !1,
 					...r.startsWith("data:") ? { file_data: r.slice(r.indexOf(",") + 1) } : { url: r },
 					...t.type === "file" ? { file_name: (t.name || "attachment").replace(/[\\/:*?"<>|]/g, "_") } : {}
@@ -7511,13 +7528,13 @@ async function t() {
 		}
 		async deliver(e, t, n) {
 			t.throwIfAborted();
-			let r = Q(e.channel), i = r.scope === "channel" || r.scope === "dm", a = ld(e, r), o = "";
+			let r = Q(e.channel), i = r.scope === "channel" || r.scope === "dm", a = ud(e, r), o = "";
 			for (let s of a) try {
 				let a = o ? void 0 : e.quote, c = {};
 				"type" in s ? i ? c.image = s.src : (c.media = { file_info: await this.upload(r, s, t) }, c.msg_type = 7) : "content" in s ? (s.keyboard && (c.keyboard = s.keyboard), !i && !a && (s.markdown || this.markdown) ? (c.markdown = { content: s.content }, c.msg_type = 2) : (c.content = s.content, i || (c.msg_type = 0))) : "ark" in s ? (c.ark = s.ark, c.msg_type = 3) : (c.embed = s.embed, c.msg_type = 4), a && (c.message_reference = { message_id: a }), n && this.live(n) && n.used < 4 && (c.msg_id = n.id, n.used++, i || (c.msg_seq = ++n.seq), this.persist());
 				let l = await this.api.request({
 					method: "POST",
-					path: lf(r),
+					path: uf(r),
 					body: c
 				}, t);
 				if (!l.id) throw Error("QQ 未返回消息 ID");
@@ -7528,12 +7545,12 @@ async function t() {
 			return { id: o };
 		}
 	}
-	var ep = t("node:events"), tp = t("node:http");
-	function np() {
+	var tp = t("node:events"), np = t("node:http");
+	function rp() {
 		let e;
 		return {
 			async listen(t, n, r) {
-				e = tp.createServer(async (e, t) => {
+				e = np.createServer(async (e, t) => {
 					if (e.method !== "POST" || e.url?.split("?", 1)[0] !== n) t.writeHead(404).end();
 					else try {
 						let n = [], i = 0;
@@ -7555,14 +7572,14 @@ async function t() {
 					} catch {
 						t.writeHead(400).end();
 					}
-				}), e.listen(t, "127.0.0.1"), await ep.once(e, "listening");
+				}), e.listen(t, "127.0.0.1"), await tp.once(e, "listening");
 			},
 			close() {
 				e?.close(), e?.closeAllConnections();
 			}
 		};
 	}
-	async function rp(e, t, n) {
+	async function ip(e, t, n) {
 		let { bot: r, appId: i, clientSecret: a, transport: o, port: s, guilds: c, sandbox: l } = e.values, u = e.signal;
 		if (o === "Webhook") {
 			if (!Number.isInteger(s)) throw Error("回调端口必须为整数");
@@ -7572,7 +7589,7 @@ async function t() {
 				appSecret: a,
 				port: s,
 				path: "/qbot",
-				server: np(),
+				server: rp(),
 				abortSignal: u
 			}, {
 				...n,
@@ -7625,46 +7642,49 @@ async function t() {
 		}).start().catch(() => n.fatal());
 		e.dispose(() => p);
 	}
-	async function ip(e, t = dd(e.values.sandbox === !0)) {
+	async function ap(e, t = ef(e.values.sandbox === !0)) {
 		let { bot: n, appId: r, clientSecret: i } = e.config, { platform: a, markdown: o, onlyAt: s, guilds: c, inlineMedia: l } = e.values;
 		if (!n || !/^[a-z][a-z0-9_-]{0,63}$/.test(n)) throw Error("无效的 Bot ID");
 		if (!r && !i) return;
 		if (!r || !/^\d{1,32}$/.test(r) || !i || !/^[!-~]{1,256}$/.test(i)) throw Error("请同时填写有效的 AppID 和 AppSecret，或全部留空后扫码");
-		let u = e.get("bound:" + n);
-		if (u && u !== r) throw Error("更换 QQ 账号时请修改 Bot ID，避免混用历史消息");
-		let d = ed(e.values.rooms), f = ed(e.values.users);
-		for (let e of d) Q(e);
-		let p = (e) => {
+		let u = {
+			appId: r,
+			onlyAt: !!s
+		}, d = e.get("bound:" + n);
+		if (d && d !== r) throw Error("更换 QQ 账号时请修改 Bot ID，避免混用历史消息");
+		let f = ed(e.values.rooms), p = ed(e.values.users);
+		for (let e of f) Q(e);
+		let m = (e) => {
 			let t = Q(e);
-			return (c || t.scope === "c2c" || t.scope === "group") && (!d.size || d.has(e)) && (t.scope !== "c2c" || !f.size || f.has(t.id));
+			return (c || t.scope === "c2c" || t.scope === "group") && (!f.size || f.has(e)) && (t.scope !== "c2c" || !p.size || p.has(t.id));
 		};
-		function m(e) {
-			if (!p(e)) throw Error("QQ 会话未获准访问");
+		function h(e) {
+			if (!m(e)) throw Error("QQ 会话未获准访问");
 		}
-		let h = n + ":" + r + ":" + e.values.sandbox, g = new of(r, i, e.signal, t), _ = new df(g, o === !0, e, "messages:" + h), v = !1, y = "连接中", b = "QQ · " + r, x = e.get("own:" + h), S = /* @__PURE__ */ new Map(), C = /* @__PURE__ */ new Map(), w = e.get("contacts:" + h);
-		for (let e of w ?? []) p(e.channel) && S.set(e.channel, e);
-		function T(t, n) {
+		let g = n + ":" + r + ":" + e.values.sandbox, _ = new sf(r, i, e.signal, t), v = new ep(_, o === !0, e, "messages:" + g), y = !1, b = "连接中", x = "QQ · " + r, S = e.get("own:" + g), C = /* @__PURE__ */ new Map(), w = /* @__PURE__ */ new Map(), T = e.get("contacts:" + g);
+		for (let e of T ?? []) m(e.channel) && C.set(e.channel, e);
+		function ee(t, n) {
 			let r = n.kind === "group" || n.kind === "guild" ? "group" : "private", i = r === "private" ? n.author.name || n.author.id : t;
-			if (S.delete(t), S.set(t, {
+			if (C.delete(t), C.set(t, {
 				channel: t,
 				kind: r,
 				name: i
-			}), S.size > 256) {
-				let e = S.keys().next().value;
-				S.delete(e), C.delete(e);
+			}), C.size > 256) {
+				let e = C.keys().next().value;
+				C.delete(e), w.delete(e);
 			}
-			e.set("contacts:" + h, Array.from(S.values()));
-			let a = C.get(t) ?? /* @__PURE__ */ new Map();
+			e.set("contacts:" + g, Array.from(C.values()));
+			let a = w.get(t) ?? /* @__PURE__ */ new Map();
 			a.set(n.author.id, {
 				id: n.author.id,
 				name: n.author.name || n.author.id
-			}), a.size > 256 && a.delete(a.keys().next().value), C.set(t, a);
+			}), a.size > 256 && a.delete(a.keys().next().value), w.set(t, a);
 		}
-		let ee = e.bot(n, (e, { signal: t }) => (m(e.channel), _.send(e, t)), {
+		let te = e.bot(n, (e, { signal: t }) => (h(e.channel), v.send(e, t)), {
 			status: () => ({
-				online: v,
-				name: b,
-				detail: y,
+				online: y,
+				name: x,
+				detail: b,
 				segments: [
 					"text",
 					"at",
@@ -7712,29 +7732,29 @@ async function t() {
 					}))
 				]
 			}),
-			contacts: () => Array.from(S.values()).reverse(),
-			members: ({ channel: e }) => (m(e), Array.from(C.get(e)?.values() ?? [])),
-			media: (e, { channel: t }, n) => (m(t), !l && e.src ? e.src : od(e, n))
+			contacts: () => Array.from(C.values()).reverse(),
+			members: ({ channel: e }) => (h(e), Array.from(w.get(e)?.values() ?? [])),
+			media: (e, { channel: t }, n) => (h(t), !l && e.src ? e.src : od(e, n))
 		});
 		if (a) {
-			let t = (e, t) => g.request(af(e), t);
+			let t = (e, t) => _.request(of(e), t);
 			e.action("api", t), e.handle("qbot.api", (e, { signal: n }) => t(e, n), (e) => e?.bot === n);
 		}
-		e.action("stream", ud(g, m)), e.action("recall", async (e, t) => {
+		e.action("stream", dd(_, h)), e.action("recall", async (e, t) => {
 			let { channel: n, id: r } = e;
-			if (m(n), typeof r != "string" || !/^[-a-zA-Z0-9_=+.]{1,512}$/.test(r) || r.includes("..")) throw Error("无效的消息 ID");
-			return await g.request({
+			if (h(n), typeof r != "string" || !/^[-a-zA-Z0-9_=+.]{1,512}$/.test(r) || r.includes("..")) throw Error("无效的消息 ID");
+			return await _.request({
 				method: "DELETE",
-				path: lf(Q(n)) + "/" + r
+				path: uf(Q(n)) + "/" + r
 			}, t), { ok: !0 };
 		}), e.action("typing", async (e, t) => {
 			let { channel: n } = e;
-			m(n);
+			h(n);
 			let r = Q(n);
 			if (r.scope !== "c2c") throw Error("仅私聊支持输入状态");
-			return await g.request({
+			return await _.request({
 				method: "POST",
-				path: lf(r),
+				path: uf(r),
 				body: {
 					msg_type: 6,
 					input_notify: {
@@ -7744,14 +7764,14 @@ async function t() {
 					msg_seq: 1
 				}
 			}, t), { ok: !0 };
-		}), await rp(e, g, {
+		}), await ip(e, _, {
 			onMessage: async function(t) {
 				if (!e.signal.aborted) try {
 					let e = td(t);
-					if (!p(e) || f.size && !f.has(t.author.id) || t.kind === "group" && s && t.rawEventType !== "GROUP_AT_MESSAGE_CREATE" && !t.mentions?.some((e) => e.is_you)) return;
-					let n = cd(t, !!l, x, _.lookup(e, t.refMsgIdx));
+					if (!m(e) || p.size && !p.has(t.author.id)) return;
+					let n = ld(t, !!l, S, v.lookup(e, t.refMsgIdx), u);
 					if (!n) return;
-					await _.receive(e, t.messageId, t.timestamp, t.msgIdx, () => (T(e, t), ee(n)));
+					await v.receive(e, t.messageId, t.timestamp, t.msgIdx, () => (ee(e, t), te(n)));
 				} catch {
 					e.signal.aborted || console.warn("QQ 入站消息处理失败", n);
 				}
@@ -7759,7 +7779,7 @@ async function t() {
 			onInteraction: async function(t, r) {
 				if (e.signal.aborted) return;
 				let { group_openid: i, user_openid: a, channel_id: o, group_member_openid: s } = t, c = i ? "group:" + i : a ? "c2c:" + a : o ? "channel:" + o : "";
-				c && p(c) && (!f.size || f.has(s || a || t.data?.resolved?.user_id || "")) && ((t.type === 11 || t.type === 12) && /^[a-zA-Z0-9_-]+$/.test(t.id) && await g.request({
+				c && m(c) && (!p.size || p.has(s || a || t.data?.resolved?.user_id || "")) && ((t.type === 11 || t.type === 12) && /^[a-zA-Z0-9_-]+$/.test(t.id) && await _.request({
 					method: "PUT",
 					path: function(e) {
 						return `/interactions/${e}`;
@@ -7782,24 +7802,24 @@ async function t() {
 			},
 			onReady(t) {
 				let n = t?.user;
-				n?.id && (x = n.id, e.set("own:" + h, x)), n?.username && (b = n.username), v = !0, y = e.values.transport === "Webhook" ? "回调监听中" : "已连接";
+				n?.id && (S = n.id, e.set("own:" + g, S)), n?.username && (x = n.username), y = !0, b = e.values.transport === "Webhook" ? "回调监听中" : "已连接";
 			},
 			onResumed() {
-				v = !0, y = "已恢复连接";
+				y = !0, b = "已恢复连接";
 			},
 			onError() {
-				v || (y = "连接失败，正在重试，请检查凭据和网络");
+				y || (b = "连接失败，正在重试，请检查凭据和网络");
 			},
 			disconnect(e, t) {
-				v = !1, y = "连接断开 " + e + (t ? "，正在重连" : "");
+				y = !1, b = "连接断开 " + e + (t ? "，正在重连" : "");
 			},
 			fatal() {
-				v = !1, y = "连接已终止，请检查权限后重载";
+				y = !1, b = "连接已终止，请检查权限后重载";
 			}
 		}), e.set("bound:" + n, r);
 	}
-	async function ap(e) {
-		io(e), await ip(e);
+	async function op(e) {
+		io(e), await ap(e);
 	}
 	return 0 && (n.exports = { setup: null }), n.exports;
 }

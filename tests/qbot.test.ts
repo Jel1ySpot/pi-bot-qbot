@@ -131,6 +131,40 @@ test("QR image only, expiration, cancellation, secret stored server-side with th
   }
   expect(stops).toBe(2)
 })
+test("keep a group mention only when stripping it would leave no message", () => {
+  function group(content: string, extra = {}, type = "GROUP_AT_MESSAGE_CREATE") {
+    const event = dispatchEvent(
+      type,
+      {
+        id: "m",
+        group_openid: "g",
+        author: { member_openid: "member" },
+        content,
+        ...extra,
+      },
+      "test",
+    )
+    if (event.action !== "message") throw Error()
+    return incoming(event.msg, true, "self")
+  }
+  const mentions = [{ member_openid: "self", nickname: "小派", is_you: true }]
+  for (const content of [" <@!self> ", "<@self>", ""]) {
+    expect(group(content, { mentions }, "GROUP_MESSAGE_CREATE")).toMatchObject({
+      text: "@小派",
+      segments: [{ type: "at", id: "self", name: "小派" }],
+    })
+  }
+  expect(group("  ")?.segments).toEqual([h.at("self", "机器人")])
+  expect(group(" <@!self> hello", { mentions })?.segments).toEqual([h.text("hello")])
+  const image = group("<@self>", {
+    mentions,
+    attachments: [{ content_type: "image/png", url: "https://gchat.qpic.cn/image.png" }],
+  })
+  expect(image?.segments?.map((p) => p.type)).toEqual(["image"])
+  expect(group(" ", {}, "GROUP_MESSAGE_CREATE")).toBeUndefined()
+  expect(group("<@self>", { author: { member_openid: "self" } })).toBeUndefined()
+})
+
 test("direct, guild and group segments, names and safe attachments", async () => {
   const event = dispatchEvent(
     "GROUP_AT_MESSAGE_CREATE",
@@ -295,6 +329,9 @@ test("real gateway handshake, passive reply sequence, media, mentions, blocked u
         const group = { ...msg, id: "m3", group_openid: "g", author: { member_openid: "u" } }
         emit("GROUP_MESSAGE_CREATE", group)
         emit("GROUP_AT_MESSAGE_CREATE", { ...group, id: "m4" })
+        emit("GROUP_MESSAGE_CREATE", { ...group, id: "other", content: "<@someone>" })
+        emit("GROUP_MESSAGE_CREATE", { ...group, id: "pure", content: "<@!self>" })
+        emit("GROUP_MESSAGE_CREATE", { ...group, id: "app", content: "<@12345>" })
       },
     },
   })
@@ -307,7 +344,10 @@ test("real gateway handshake, passive reply sequence, media, mentions, blocked u
     await waitUntil(() => bodies.length === 3)
     expect(frames[0].d.token).toBe("QQBot gateway-token")
     expect(f.options.status?.().online).toBeTrue()
-    expect(f.received.map((m) => m.id)).toEqual(["m1", "m4"])
+    await waitUntil(() => f.received.length >= 4)
+    expect(f.received.map((m) => m.id)).toEqual(["m1", "m4", "pure", "app"])
+    expect(f.received[2]?.segments).toEqual([h.at("self", "机器人")])
+    expect(f.received[3]?.segments).toEqual([h.at("12345", "机器人")])
     expect(bodies[0].body).toMatchObject({ msg_id: "m1", msg_type: 0, content: "answer" })
     expect(bodies[0].body.message_reference).toBeUndefined()
     expect(bodies[1]).toMatchObject({

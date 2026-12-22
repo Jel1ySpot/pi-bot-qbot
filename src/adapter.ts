@@ -17,6 +17,7 @@ export async function adapter(ctx: Context, urls = endpoints(ctx.values.sandbox 
   if (!appId && !clientSecret) return
   if (!appId || !/^\d{1,32}$/.test(appId) || !clientSecret || !/^[!-~]{1,256}$/.test(clientSecret))
     throw Error("请同时填写有效的 AppID 和 AppSecret，或全部留空后扫码")
+  const groupOptions = { appId, onlyAt: !!onlyAt }
   const binding = ctx.get<string>("bound:" + bot)
   if (binding && binding !== appId) throw Error("更换 QQ 账号时请修改 Bot ID，避免混用历史消息")
   const rooms = list(ctx.values.rooms),
@@ -110,14 +111,13 @@ export async function adapter(ctx: Context, urls = endpoints(ctx.values.sandbox 
     try {
       const channel = destination(m)
       if (!allow(channel) || (users.size && !users.has(m.author.id))) return
-      if (
-        m.kind === "group" &&
-        onlyAt &&
-        m.rawEventType !== "GROUP_AT_MESSAGE_CREATE" &&
-        !m.mentions?.some((u) => u.is_you)
+      const event = incoming(
+        m,
+        !!inlineMedia,
+        own,
+        delivery.lookup(channel, m.refMsgIdx),
+        groupOptions,
       )
-        return
-      const event = incoming(m, !!inlineMedia, own, delivery.lookup(channel, m.refMsgIdx))
       if (!event) return
       await delivery.receive(channel, m.messageId, m.timestamp, m.msgIdx, () => {
         remember(channel, m)

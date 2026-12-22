@@ -145,15 +145,45 @@ function parseText(m: InboundMessage, own?: string) {
   if (start < text.length) parts.push(h.text(text.slice(start)))
   return parts
 }
+
+// QQ may omit the mention marker from content, including on an otherwise empty @ event.
+function pureGroupMention(m: InboundMessage, own?: string, appId?: string) {
+  if (m.kind !== "group" || m.attachments?.length) return
+  const text = (m.content ?? "").trim()
+  const marker = /^<@!?([a-zA-Z0-9_-]{1,128})>$/.exec(text)?.[1]
+  if (text && !marker) return
+  const self = m.mentions?.find((v) => v.is_you)
+  if (marker) {
+    if (
+      marker !== own &&
+      marker !== appId &&
+      ![self?.member_openid, self?.id, self?.user_openid].includes(marker)
+    )
+      return
+  } else if (!self && m.rawEventType !== "GROUP_AT_MESSAGE_CREATE") return
+  const id = marker || self?.member_openid || self?.id || self?.user_openid || own || appId
+  if (id) return h.at(id, self?.nickname || self?.username || "机器人")
+}
+
 export function incoming(
   m: InboundMessage,
   inline: boolean,
   own?: string,
   reference?: string,
+  group?: { appId: string; onlyAt: boolean },
 ): Omit<Incoming, "bot"> | undefined {
   if (!m.messageId || m.author.isBot || m.author.id === own || m.raw.author.bot === true) return
   const channel = destination(m)
-  const parts = parseText(m, own)
+  const mention = pureGroupMention(m, own, group?.appId)
+  if (
+    m.kind === "group" &&
+    group?.onlyAt &&
+    !mention &&
+    m.rawEventType !== "GROUP_AT_MESSAGE_CREATE" &&
+    !m.mentions?.some((u) => u.is_you)
+  )
+    return
+  const parts = mention ? [mention] : parseText(m, own)
   for (const a of m.attachments ?? []) parts.push(attachment(a, inline))
   if (!parts.length) return
   const quote = (m.raw.message_reference as { message_id?: unknown } | undefined)?.message_id
