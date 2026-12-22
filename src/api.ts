@@ -24,6 +24,9 @@ class ApiError extends Error {
   }
 }
 
+// Only an authenticated request with a definite rejection can safely change delivery mode.
+export class RequestRejected extends ApiError {}
+
 async function call(
   url: string,
   method: string,
@@ -49,16 +52,21 @@ async function call(
     signal.throwIfAborted()
     throw Error("无法连接 QQ 开放平台")
   }
+  const rejected =
+    !!token && res.status >= 400 && res.status < 500 && res.status !== 401 && res.status !== 408
   const text = await res.text()
   let data
   try {
     data = text ? JSON.parse(text) : {}
   } catch {
+    if (rejected) throw new RequestRejected(res.status)
     throw new ApiError(res.status)
   }
   const code = data?.code ?? data?.err_code
-  if (!res.ok || (typeof code === "number" && code !== 0))
-    throw new ApiError(res.status, typeof code === "number" ? code : undefined)
+  const platformError = typeof code === "number" && code !== 0 ? code : undefined
+  if (rejected || (token && res.ok && platformError !== undefined))
+    throw new RequestRejected(res.status, platformError)
+  if (!res.ok || platformError !== undefined) throw new ApiError(res.status, platformError)
   return data
 }
 

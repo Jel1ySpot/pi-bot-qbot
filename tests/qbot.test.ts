@@ -12,6 +12,7 @@ import {
 import { adapter } from "../src/adapter"
 import { Api, platformParams } from "../src/api"
 import { incoming, readMedia, fragments, peer } from "../src/segments"
+import { Delivery } from "../src/outbound"
 import { registerLogin } from "../src/login"
 
 const credentials = { bot: "qbot", appId: "12345", clientSecret: "test-only" }
@@ -280,7 +281,70 @@ test("singleflight access_token, retry on 401 and error redaction", async () => 
     s.stop(true)
   }
 })
-test("real gateway handshake, passive reply sequence, media, mentions, blocked users and shutdown", async () => {
+test("active sends preserve reply quota and only definite rejections trigger one fallback", async () => {
+  const f = fixture()
+  const requests: any[] = []
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    async fetch(req) {
+      if (req.url.endsWith("getAppAccessToken")) return Response.json({ access_token: "test" })
+      const body = (await req.json()) as Record<string, unknown>
+      requests.push(body)
+      if (body.content === "missing") return Response.json({})
+      if (body.content === "timeout") return new Response(null, { status: 408 })
+      if (body.content === "gateway") return new Response(null, { status: 502 })
+      if (body.content === "both fail") return Response.json({ code: 101 }, { status: 403 })
+      if (body.content === "ok" || body.msg_id) return Response.json({ id: "sent" })
+      return Response.json({ err_code: 100 })
+    },
+  })
+  try {
+    const api = new Api("123", "secret", f.ctx.signal, {
+      base: server.url.origin,
+      token: server.url.origin,
+    })
+    const delivery = new Delivery(api, false, f.ctx, "anchors")
+    const send = (text: string, quote?: string) =>
+      delivery.send({ bot: "qbot", channel: "group:g", text, quote }, f.ctx.signal)
+    const receive = (id: string, age = 0) =>
+      delivery.receive(
+        "group:g",
+        id,
+        new Date(Date.now() - age).toISOString(),
+        undefined,
+        async () => {},
+      )
+    await expect(send("no anchor")).rejects.toThrow("100")
+    await receive("old", 3600001)
+    await expect(send("expired")).rejects.toThrow("100")
+    await receive("new")
+    await send("ok", "new")
+    expect(requests[2]).toEqual({
+      content: "ok",
+      msg_type: 0,
+      message_reference: { message_id: "new" },
+    })
+    for (const text of ["missing", "timeout", "gateway"]) await expect(send(text)).rejects.toThrow()
+    expect(requests).toHaveLength(6)
+    for (let i = 0; i < 4; i++) {
+      await send("retry")
+      expect(requests.at(-2)).toEqual({ content: "retry", msg_type: 0 })
+      expect(requests.at(-1).msg_id).toBe("new")
+    }
+    await expect(send("exhausted")).rejects.toThrow("100")
+    expect(requests).toHaveLength(15)
+    await receive("next")
+    await expect(send("both fail")).rejects.toThrow("101")
+    expect(requests).toHaveLength(17)
+    expect(requests.at(-1).msg_id).toBe("next")
+  } finally {
+    await f.close()
+    server.stop(true)
+  }
+})
+
+test("real gateway handshake, active first and passive reply sequence, media, mentions, blocked users and shutdown", async () => {
   const f = fixture({ users: "u", rooms: "c2c:u,group:g" })
   const bodies: any[] = [],
     frames: any[] = []
@@ -298,6 +362,8 @@ test("real gateway handshake, passive reply sequence, media, mentions, blocked u
       if (path === "/gateway") return Response.json({ url: "ws://127.0.0.1:" + s.port + "/ws" })
       const body = await req.json()
       bodies.push({ path, body })
+      if (path.endsWith("/messages") && !(body as { msg_id?: string }).msg_id)
+        return Response.json({ code: 101 }, { status: 403 })
       return Response.json(
         path.endsWith("/files") ? { file_info: "upload" } : { id: "reply-" + bodies.length },
       )
@@ -341,27 +407,34 @@ test("real gateway handshake, passive reply sequence, media, mentions, blocked u
         await f.send(m.channel, [h.text("answer"), h.image("data:image/png;base64,AQID")])
     })
     await adapter(f.ctx, { base: server.url.origin, token: server.url.origin })
-    await waitUntil(() => bodies.length === 3)
+    await waitUntil(() => bodies.length === 5)
     expect(frames[0].d.token).toBe("QQBot gateway-token")
     expect(f.options.status?.().online).toBeTrue()
     await waitUntil(() => f.received.length >= 4)
     expect(f.received.map((m) => m.id)).toEqual(["m1", "m4", "pure", "app"])
     expect(f.received[2]?.segments).toEqual([h.at("self", "机器人")])
     expect(f.received[3]?.segments).toEqual([h.at("12345", "机器人")])
-    expect(bodies[0].body).toMatchObject({ msg_id: "m1", msg_type: 0, content: "answer" })
-    expect(bodies[0].body.message_reference).toBeUndefined()
-    expect(bodies[1]).toMatchObject({
+    expect(bodies[0].body).toEqual({ msg_type: 0, content: "answer" })
+    expect(bodies[1].body).toMatchObject({ msg_id: "m1", msg_type: 0, content: "answer" })
+    expect(bodies[1].body.message_reference).toBeUndefined()
+    expect(bodies[2]).toMatchObject({
       path: "/v2/users/u/files",
       body: { file_type: 1, file_data: "AQID", srv_send_msg: false },
     })
-    expect(bodies[2].body).toMatchObject({
+    expect(bodies[3].body).toEqual({ media: { file_info: "upload" }, msg_type: 7 })
+    expect(bodies[4].body).toMatchObject({
       media: { file_info: "upload" },
       msg_type: 7,
       msg_id: "m1",
-      msg_seq: bodies[0].body.msg_seq + 1,
+      msg_seq: bodies[1].body.msg_seq + 1,
     })
     await f.send("group:g", [h.at("u"), h.face("3")], "m4")
-    expect(bodies[3]).toMatchObject({
+    expect(bodies[5].body).toEqual({
+      msg_type: 0,
+      content: "<@u><emoji:3>",
+      message_reference: { message_id: "m4" },
+    })
+    expect(bodies[6]).toMatchObject({
       path: "/v2/groups/g/messages",
       body: { msg_id: "m4", content: "<@u><emoji:3>", message_reference: { message_id: "m4" } },
     })

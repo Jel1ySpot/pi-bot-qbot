@@ -9,7 +9,7 @@ import {
   type UploadMediaResponse,
 } from "@tencent-connect/qqbot-nodejs/protocol"
 import type { Outgoing, MediaSegment, Context } from "../pi-bot/sdk"
-import type { Api } from "./api"
+import { RequestRejected, type Api } from "./api"
 import { fragments, peer, type Peer } from "./segments"
 
 type Anchor = { channel: string; id: string; at: number; used: number; seq: number }
@@ -126,6 +126,31 @@ export class Delivery {
     if (!data.file_info) throw Error("QQ 未返回文件标识")
     return data.file_info
   }
+  private async sendPart(
+    target: Peer,
+    body: Record<string, unknown>,
+    signal: AbortSignal,
+    anchor?: Anchor,
+  ) {
+    const post = (payload: Record<string, unknown>) =>
+      this.api.request<MessageResponse>(
+        { method: "POST", path: path(target), body: payload },
+        signal,
+      )
+    try {
+      return await post(body)
+    } catch (error) {
+      signal.throwIfAborted()
+      this.ctx.signal.throwIfAborted()
+      if (!(error instanceof RequestRejected) || !anchor || !this.live(anchor) || anchor.used >= 4)
+        throw error
+      const reply: Record<string, unknown> = { ...body, msg_id: anchor.id }
+      if (target.scope === "group" || target.scope === "c2c") reply.msg_seq = ++anchor.seq
+      anchor.used++
+      this.persist()
+      return post(reply)
+    }
+  }
   private async deliver(m: Outgoing, signal: AbortSignal, anchor?: Anchor) {
     signal.throwIfAborted()
     const p = peer(m.channel)
@@ -159,16 +184,7 @@ export class Delivery {
           body.msg_type = 4
         }
         if (quote) body.message_reference = { message_id: quote }
-        if (anchor && this.live(anchor) && anchor.used < 4) {
-          body.msg_id = anchor.id
-          anchor.used++
-          if (!guild) body.msg_seq = ++anchor.seq
-          this.persist()
-        }
-        const receipt = await this.api.request<MessageResponse>(
-          { method: "POST", path: path(p), body },
-          signal,
-        )
+        const receipt = await this.sendPart(p, body, signal, anchor)
         if (!receipt.id) throw Error("QQ 未返回消息 ID")
         first ||= receipt.id
         this.link(m.channel, receipt.ext_info?.ref_idx, receipt.id)
