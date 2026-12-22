@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => ({
     lib: { entry: "src/index.ts", formats: ["es"], fileName: () => "plugin.js" },
     minify: mode === "production",
     sourcemap: mode === "development" ? "inline" : false,
-    rolldownOptions: { external: [/^node:/, "ws"], output: { codeSplitting: false } },
+    rolldownOptions: { external: [/^node:/], output: { codeSplitting: false } },
   },
   plugins: [
     {
@@ -32,18 +32,22 @@ export default defineConfig(({ mode }) => ({
         // Keep all server imports inside a lazy CommonJS factory. WebUI only runs mount.
         const server = await Bun.build({
           entrypoints: ["src/server.ts"],
-          target: "node", external:["ws"],
+          target: "node",
           format: "cjs",
           minify: mode === "production",
           throw: true,
         })
         if (server.outputs.length !== 1) throw Error("需要单一服务端包")
-        return (
-          code +
-          "\nfunction qbotServer(){ const require=import.meta.require;const module={exports:{}};const exports=module.exports;\n" +
-          (await server.outputs[0].text()) +
-          "\nreturn module.exports; }\n"
-        )
+        return `${code}
+async function qbotServer() {
+  const { createRequire } = await import("node:module")
+  const require = createRequire(import.meta.url)
+  const module = { exports: {} }
+  const exports = module.exports;
+  ${await server.outputs[0].text()}
+  return module.exports
+}
+`
       },
       async generateBundle(_, bundle) {
         const js = bundle["plugin.js"]

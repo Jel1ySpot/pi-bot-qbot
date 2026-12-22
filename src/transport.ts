@@ -1,3 +1,5 @@
+import { once } from "node:events"
+import { createServer, type Server } from "node:http"
 import {
   GatewayConnection,
   WebhookTransport,
@@ -9,33 +11,42 @@ import type { Context } from "../pi-bot/sdk"
 import type { Api } from "./api"
 
 function callbackServer(): WebhookServerAdapter {
-  let server: ReturnType<typeof Bun.serve> | undefined
+  let server: Server | undefined
   return {
     async listen(port, path, handle) {
-      server = Bun.serve({
-        hostname: "127.0.0.1",
-        port,
-        maxRequestBodySize: 2 * 1024 * 1024,
-        async fetch(req) {
-          if (req.method !== "POST" || new URL(req.url).pathname !== path)
-            return new Response(null, { status: 404 })
-          try {
-            const response = await handle({
-              body: Buffer.from(await req.arrayBuffer()),
-              headers: Object.fromEntries(req.headers),
-            })
-            return new Response(response.body, {
-              status: response.status,
-              headers: { "Content-Type": "application/json", ...response.headers },
-            })
-          } catch {
-            return new Response(null, { status: 400 })
+      server = createServer(async (req, res) => {
+        if (req.method !== "POST" || req.url?.split("?", 1)[0] !== path) {
+          res.writeHead(404).end()
+          return
+        }
+        try {
+          const chunks: Buffer[] = []
+          let size = 0
+          for await (const chunk of req) {
+            size += chunk.length
+            if (size > 2 * 1024 * 1024) {
+              res.writeHead(413).end()
+              return
+            }
+            chunks.push(chunk)
           }
-        },
+          const response = await handle({ body: Buffer.concat(chunks), headers: req.headers })
+          res
+            .writeHead(response.status, {
+              "Content-Type": "application/json",
+              ...response.headers,
+            })
+            .end(response.body)
+        } catch {
+          res.writeHead(400).end()
+        }
       })
+      server.listen(port, "127.0.0.1")
+      await once(server, "listening")
     },
     close() {
-      void server?.stop(true)
+      server?.close()
+      server?.closeAllConnections()
     },
   }
 }
@@ -102,7 +113,7 @@ export async function connect(ctx: Context, api: Api, hooks: Hooks) {
     account: { accountId, appId, clientSecret },
     abortSignal,
     intents,
-    userAgent: "pi-bot-qbot/0.1.0",
+    userAgent: "pi-bot-qbot/0.1.1",
     getAccessToken: () => api.token(),
     clearTokenCache: () => api.clear(),
     getGatewayUrl: () => api.gateway(),

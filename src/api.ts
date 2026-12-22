@@ -13,7 +13,7 @@ export function endpoints(sandbox: boolean): Endpoint {
     token: "https://bots.qq.com",
   }
 }
-const agent = "pi-bot-qbot/0.1.0"
+const agent = "pi-bot-qbot/0.1.1"
 
 class ApiError extends Error {
   constructor(
