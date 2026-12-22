@@ -7332,7 +7332,7 @@ async function t() {
 			token: "https://bots.qq.com"
 		};
 	}
-	var nf = "pi-bot-qbot/0.1.1";
+	var nf = "pi-bot-qbot/0.1.2";
 	class Q extends Error {
 		status;
 		constructor(e, t) {
@@ -7634,7 +7634,7 @@ async function t() {
 			},
 			abortSignal: u,
 			intents: d,
-			userAgent: "pi-bot-qbot/0.1.1",
+			userAgent: "pi-bot-qbot/0.1.2",
 			getAccessToken: () => t.token(),
 			clearTokenCache: () => t.clear(),
 			getGatewayUrl: () => t.gateway(),
