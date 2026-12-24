@@ -1,7 +1,7 @@
 {
   "api": 1,
   "id": "pi-bot-qbot",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "name": "QQ 官方机器人",
   "description": "通过腾讯 QQ 开放平台收发私聊、群聊、频道消息和附件，支持 WebSocket 与 Webhook。需要 Pi Bot v0.9.0 或更高版本。",
   "settings": {
@@ -89,7 +89,7 @@
     }
   },
   "files": {
-    "plugin.cjs": "17e8c1fbdbdc4875805d0acb6d2f21d98e329a9fc97c86d5781a18d0081e7659",
+    "plugin.cjs": "def469d16f320621f35145ba7736ddcef3c6b75dcca0efbe9960d73036a25e91",
     "assets/qqbot-LICENSE.txt": "45426ad9507fe1b922121f5af6a4669096e721980b4426609a4384da410f5114",
     "assets/qrcode-LICENSE.txt": "a060a98ea20666c5ce36c08c58fcffd9bbf0562f7de525449bbe1b7cdf4911a8",
     "assets/ws-LICENSE.txt": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef"
