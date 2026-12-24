@@ -5,6 +5,7 @@ import {
   mediaLimit,
   mediaSource,
   type MediaSegment,
+  type StickerSegment,
   type Segment,
   type Incoming,
   type Outgoing,
@@ -131,7 +132,8 @@ function stickerName(ext?: string) {
   } catch {}
 }
 
-function parseText(m: InboundMessage, own?: string) {
+function parseText(m: InboundMessage, inline: boolean, own?: string) {
+  const files = (m.attachments ?? []).map((raw) => ({ raw, part: attachment(raw, inline) }))
   const parts: Segment[] = []
   const text = (m.content ?? "").trim()
   const mentions = m.mentions ?? []
@@ -153,14 +155,33 @@ function parseText(m: InboundMessage, own?: string) {
     } else if (match[2]) parts.push(h.face(match[2]))
     else if (match[3] !== undefined) {
       const name = stickerName(match[4])
-      parts.push(
-        stickerId.test(match[3])
-          ? h.sticker(match[3], name)
-          : h.text(name ? "[贴纸 " + name + "]" : "[贴纸]"),
+      const id = stickerId.test(match[3]) ? match[3] : undefined
+      // QQ puts the marker in content and the actual pixels in a separate attachment.
+      // Prefer an explicit match, otherwise pair unmarked images in message order.
+      let index = files.findIndex(
+        ({ raw, part }) =>
+          part.type === "image" &&
+          String(raw.faceType ?? raw.face_type) === "6" &&
+          ((raw.faceId ?? raw.face_id) === undefined || String(raw.faceId ?? raw.face_id) === id),
       )
+      if (index < 0)
+        index = files.findIndex(
+          ({ raw, part }) =>
+            part.type === "image" && raw.faceType === undefined && raw.face_type === undefined,
+        )
+      const image = index < 0 ? undefined : files.splice(index, 1)[0]?.part
+      if (image?.type === "image") parts.push({ ...image, type: "sticker", id, name })
+      else if (id) parts.push(h.sticker(id, name))
+      else parts.push(h.text(name ? "[贴纸 " + name + "]" : "[贴纸]"))
     } else parts.push(h.at("all"))
   }
   if (start < text.length) parts.push(h.text(text.slice(start)))
+  for (const { raw, part } of files) {
+    if (part.type === "image" && String(raw.faceType ?? raw.face_type) === "6") {
+      const id = String(raw.faceId ?? raw.face_id ?? "")
+      parts.push({ ...part, type: "sticker", id: stickerId.test(id) ? id : undefined })
+    } else parts.push(part)
+  }
   return parts
 }
 
@@ -201,8 +222,7 @@ export function incoming(
     !m.mentions?.some((u) => u.is_you)
   )
     return
-  const parts = mention ? [mention] : parseText(m, own)
-  for (const a of m.attachments ?? []) parts.push(attachment(a, inline))
+  const parts = mention ? [mention] : parseText(m, inline, own)
   if (!parts.length) return
   const quote = (m.raw.message_reference as { message_id?: unknown } | undefined)?.message_id
   return {
@@ -214,6 +234,16 @@ export function incoming(
     raw: m.raw,
     ...h.message(parts),
   }
+}
+
+export function stickerTag(part: StickerSegment) {
+  const ext =
+    part.name || part.src
+      ? Buffer.from(JSON.stringify({ text: part.name ? "[" + part.name + "]" : "" })).toString(
+          "base64",
+        )
+      : ""
+  return '<faceType=6,faceId="' + (part.id ?? "") + '",ext="' + ext + '">'
 }
 
 type TextPart =
@@ -244,11 +274,15 @@ export function fragments(message: Outgoing, target: Peer) {
       if (!/^\d{1,10}$/.test(part.id)) throw Error("QQ 表情需要数字编号")
       text += "<emoji:" + part.id + ">"
     } else if (part.type === "sticker") {
-      if (!stickerId.test(part.id)) throw Error("无效的 QQ 贴纸 ID")
-      const ext = part.name
-        ? Buffer.from(JSON.stringify({ text: "[" + part.name + "]" })).toString("base64")
-        : ""
-      const tag = '<faceType=6,faceId="' + part.id + '",ext="' + ext + '">'
+      if (part.id && !stickerId.test(part.id)) throw Error("无效的 QQ 贴纸 ID")
+      if (part.src) {
+        if (guild && !part.src.startsWith("https:")) throw Error("频道仅支持 HTTPS 图片和文本")
+        flush()
+        out.push(part)
+        continue
+      }
+      if (part.ref || !part.id) throw Error("请提供贴纸图片或 ID")
+      const tag = stickerTag(part)
       // Keep the tag intact when splitting long text into QQ messages.
       if ((Array.from(text).length % limit) + tag.length > limit) flush()
       text += tag

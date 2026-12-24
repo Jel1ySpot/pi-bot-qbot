@@ -204,6 +204,42 @@ test("QQ type 6 stickers round trip alongside ordinary faces", () => {
   expect(() => send([h.sticker('a">')])).toThrow("贴纸")
 })
 
+test("type 6 consumes only matching images and retains the inline media reference", () => {
+  const ext = Buffer.from(JSON.stringify({ text: "" })).toString("base64")
+  const tag = '<faceType=6,faceId="0",ext="' + ext + '">'
+  const src = "https://multimedia.nt.qq.com.cn/test"
+  const event = dispatchEvent(
+    "GROUP_AT_MESSAGE_CREATE",
+    {
+      id: "s",
+      group_openid: "g",
+      author: { member_openid: "u" },
+      content: "<@self> A" + tag + "B<emoji:6>" + tag,
+      attachments: [
+        { url: "https://example.org/plain", content_type: "image/png", faceType: 1 },
+        { url: "https://example.org/a.wav", content_type: "audio/wav" },
+        { url: src, content_type: "image/jpeg", size: 120, filename: "attachment.jpg" },
+        { url: src + "2", content_type: "image/gif", size: 33 },
+      ],
+    },
+    "test",
+  )
+  if (event.action !== "message") throw Error()
+  const msg = incoming(event.msg, true, "self")!
+  expect(msg.segments).toMatchObject([
+    h.text("A"),
+    { type: "sticker", id: "0", src, ref: "qq-cdn", size: 120, options: { mime: "image/jpeg" } },
+    h.text("B"),
+    { type: "face", id: "6" },
+    { type: "sticker", src: src + "2", options: { mime: "image/gif" } },
+    { type: "image", src: "https://example.org/plain" },
+    { type: "audio" },
+  ])
+  expect(msg.text).toBe("A[贴纸 0]B[表情 6][贴纸 0][图片][语音]")
+  const remote = incoming(event.msg, false, "self")!.segments![1]!
+  expect(remote.type === "sticker" && remote.ref).toBeUndefined()
+})
+
 test("direct, guild and group segments, names and safe attachments", async () => {
   const event = dispatchEvent(
     "GROUP_AT_MESSAGE_CREATE",
@@ -487,6 +523,16 @@ test("real gateway handshake, active first and passive reply sequence, media, me
     expect(bodies.filter((x) => x.path.endsWith("/files")).map((x) => x.body.file_type)).toEqual([
       1, 3, 2, 4,
     ])
+    await f.send("c2c:u", [h.sticker("0", undefined, "data:image/png;base64,AQID")])
+    expect(bodies.filter((x) => x.path.endsWith("/files")).at(-1).body).toMatchObject({
+      file_type: 1,
+      file_data: "AQID",
+    })
+    expect(bodies.at(-1).body).toMatchObject({
+      msg_type: 7,
+      media: { file_info: "upload" },
+      content: '<faceType=6,faceId="0",ext="eyJ0ZXh0IjoiIn0=">',
+    })
     const stream = f.actions.get("stream")!
     const request = { channel: "c2c:u", msgId: "m1", text: "first" }
     const first = await stream(request)

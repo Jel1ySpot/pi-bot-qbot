@@ -10,11 +10,12 @@ import {
 } from "@tencent-connect/qqbot-nodejs/protocol"
 import type { Outgoing, MediaSegment, Context } from "../pi-bot/sdk"
 import { RequestRejected, type Api } from "./api"
-import { fragments, peer, type Peer } from "./segments"
+import { fragments, peer, stickerTag, type Peer } from "./segments"
 
 type Anchor = { channel: string; id: string; at: number; used: number; seq: number }
 const types = {
   image: MediaFileType.IMAGE,
+  sticker: MediaFileType.IMAGE,
   video: MediaFileType.VIDEO,
   audio: MediaFileType.VOICE,
   file: MediaFileType.FILE,
@@ -162,6 +163,7 @@ export class Delivery {
         const quote = first ? undefined : m.quote
         const body: Record<string, unknown> = {}
         if ("type" in item) {
+          if (item.type === "sticker") body.content = stickerTag(item)
           if (guild) body.image = item.src
           else {
             body.media = { file_info: await this.upload(p, item, signal) }

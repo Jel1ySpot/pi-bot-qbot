@@ -39,7 +39,7 @@ ctx.on("bot.message", async (msg, { signal }) => {
 })
 ```
 
-- 贴纸使用 `h.sticker("42", "挥手")`。适配器按 `<faceType=6,faceId="42",ext="…">` 收发，名称取自 Base64 编码的 JSON 中的 `text`。贴纸 ID 支持 1 至 128 个英文字母、数字、点、下划线或连字符。普通表情继续使用 `h.face`。实际显示取决于 QQ 接口对该标签的支持。
+- 贴纸使用 `h.sticker("0", "挥手", src)`。收到 `<faceType=6,faceId="0",ext="…">` 时，在标签位置合入对应图片附件，保留 `src`、大小及按需读取引用。优先匹配显式标记的附件，否则按顺序取未标记的图片。`ext` 中的 `text` 只提供可选名称。发送时上传图片并附上标签，只有 ID 时只发标签。普通表情继续使用 `h.face`。实际显示取决于 QQ 接口对该标签的支持。
 - 私聊、群聊支持文字、提及、表情、图片、语音、视频、文件。上传使用 HTTPS URL 或 Base64 Data URL，按平台权限发送。频道出站限文本和 HTTPS 图片。没有内置音频转码，接收语音优先采用平台提供的 WAV。
 - 传入完整的 `msg` 后，Chat 和 Agent 会按需通过 `bot.media` 读取 QQ 媒体。服务端仅从指定 QQ HTTPS 媒体域名读取，拒绝重定向，受宿主单条 8 MiB 限制。关闭「按需读取 QQ 媒体」后保留远程链接，部分模型要求内嵌数据。
 - 消息中心的扩展段支持 `qbot:markdown`（`content`）、`qbot:ark` 和 `qbot:embed`（`json` 字符串），以及 `qbot:keyboard`（`content` 与 `json`）。按钮交互广播 `qbot.interaction`，携带 `bot`、`channel`、`event` 和 `eventId`。

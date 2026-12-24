@@ -58,14 +58,15 @@ try {
   assert.equal(response.status, 200)
   assert.equal(((await response.json()) as { plain_token: string }).plain_token, "ping")
   // QQ can send an @ event without any text or mention metadata.
-  const ext = Buffer.from(JSON.stringify({ text: "[挥手]" })).toString("base64")
+  const ext = Buffer.from(JSON.stringify({ text: "" })).toString("base64")
+  const src = "https://multimedia.nt.qq.com.cn/test"
   for (const [room, content, summary, segment] of [
     ["mention-only", "", "@机器人", { type: "at", id: "12345", name: "机器人" }],
     [
       "sticker",
-      '<faceType=6,faceId="42",ext="' + ext + '">',
-      "[贴纸 挥手]",
-      { type: "sticker", id: "42", name: "挥手" },
+      '<faceType=6,faceId="0",ext="' + ext + '">',
+      "[贴纸 0]",
+      { type: "sticker", id: "0", src, ref: "qq-cdn", size: 33, options: { mime: "image/gif" } },
     ],
   ] as const) {
     const timestamp = String(Math.floor(Date.now() / 1000))
@@ -77,6 +78,10 @@ try {
         group_openid: room,
         author: { member_openid: "member" },
         content,
+        attachments:
+          room === "sticker"
+            ? [{ url: src, content_type: "image/gif", size: 33, filename: "test.gif" }]
+            : [],
         timestamp: new Date().toISOString(),
       },
     })
