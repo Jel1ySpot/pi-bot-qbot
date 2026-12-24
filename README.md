@@ -2,6 +2,8 @@
 
 [Pi Bot](https://github.com/Jel1ySpot/pi-bot) 的腾讯 QQ 官方机器人适配器。使用 [腾讯官方网关 SDK](https://www.npmjs.com/package/@tencent-connect/qqbot-nodejs) 和 [扫码连接器](https://www.npmjs.com/package/@tencent-connect/qqbot-connector)，参考 [tencent-connect/openclaw-qqbot](https://github.com/tencent-connect/openclaw-qqbot) 的接入方式。运行时只需要内置 NanoJS 的 Pi Bot，Bun 用于开发和构建。
 
+使用 0.2.0 版前请先将 Pi Bot 升级到 0.8.0 或更高版本，以支持贴纸图片。
+
 ## 连接机器人
 
 1. 安装后**先启用插件**。可以把 AppID 和 AppSecret 都留空。未启用的插件不会执行登录代码。

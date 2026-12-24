@@ -113,7 +113,7 @@ export async function connect(ctx: Context, api: Api, hooks: Hooks) {
     account: { accountId, appId, clientSecret },
     abortSignal,
     intents,
-    userAgent: "pi-bot-qbot/0.1.2",
+    userAgent: "pi-bot-qbot/0.2.0",
     getAccessToken: () => api.token(),
     clearTokenCache: () => api.clear(),
     getGatewayUrl: () => api.gateway(),

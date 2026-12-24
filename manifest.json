@@ -1,7 +1,7 @@
 {
   "api": 1,
   "id": "pi-bot-qbot",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "name": "QQ 官方机器人",
   "description": "通过腾讯 QQ 开放平台收发私聊、群聊、频道消息和附件，支持 WebSocket 与 Webhook。",
   "settings": {
