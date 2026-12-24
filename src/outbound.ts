@@ -9,7 +9,7 @@ import {
   type UploadMediaResponse,
 } from "@tencent-connect/qqbot-nodejs/protocol"
 import type { Outgoing, MediaSegment, Context } from "../pi-bot/sdk"
-import { RequestRejected, type Api } from "./api"
+import { ApiError, RequestRejected, type Api } from "./api"
 import { fragments, peer, stickerTag, type Peer } from "./segments"
 
 type Anchor = { channel: string; id: string; at: number; used: number; seq: number }
@@ -73,7 +73,10 @@ export class Delivery {
     idx: string | undefined,
     emit: () => Promise<void>,
   ) {
-    if (this.inbox.has(key(channel, id))) return
+    if (this.inbox.has(key(channel, id))) {
+      this.ctx.log?.debug("已忽略重复的 QQ 入站消息")
+      return
+    }
     const time = Date.parse(timestamp)
     const row: Anchor = {
       channel,
@@ -145,6 +148,7 @@ export class Delivery {
       this.ctx.signal.throwIfAborted()
       if (!(error instanceof RequestRejected) || !anchor || !this.live(anchor) || anchor.used >= 4)
         throw error
+      this.ctx.log?.debug("QQ 主动发送被拒，改用被动回复")
       const reply: Record<string, unknown> = { ...body, msg_id: anchor.id }
       if (target.scope === "group" || target.scope === "c2c") reply.msg_seq = ++anchor.seq
       anchor.used++
@@ -191,10 +195,17 @@ export class Delivery {
         first ||= receipt.id
         this.link(m.channel, receipt.ext_info?.ref_idx, receipt.id)
       } catch (e) {
+        if (!signal.aborted && !this.ctx.signal.aborted) {
+          const detail = e instanceof ApiError ? "，HTTP " + e.status : ""
+          this.ctx.log?.error(
+            (first ? "QQ 消息部分发出，后续发送失败" : "QQ 消息发送失败") + detail,
+          )
+        }
         if (!first) throw e
         throw Error("部分消息已经发出，后续发送失败，请勿重复发送整条消息")
       }
     }
+    this.ctx.log?.debug(`QQ 消息发送完成，共 ${parts.length} 段`)
     return { id: first }
   }
 }

@@ -35,8 +35,16 @@ function fixture(config: Record<string, unknown> = {}) {
     ...config,
   }
   const updates: unknown[] = []
+  const logs: string[] = []
+  const record = (level: string) => (message: string) => logs.push(level + " " + message)
   const ctx = {
     id: "pi-bot-qbot",
+    log: {
+      debug: record("debug"),
+      info: record("info"),
+      warn: record("warn"),
+      error: record("error"),
+    },
     config: values,
     values,
     signal: owner.signal,
@@ -66,6 +74,7 @@ function fixture(config: Record<string, unknown> = {}) {
   } as unknown as Context
   return {
     ctx,
+    logs,
     store,
     actions,
     received,
@@ -131,6 +140,8 @@ test("QR image only, expiration, cancellation, secret stored server-side with th
     await f.close()
   }
   expect(stops).toBe(2)
+  expect(f.logs).toContain("info QQ 扫码授权通过，正在保存配置")
+  expect(f.logs.join(" ")).not.toMatch(/never-expose|example\.org|wrong|123|444|base64/)
 })
 test("keep a group mention only when stripping it would leave no message", () => {
   function group(content: string, extra = {}, type = "GROUP_AT_MESSAGE_CREATE") {
@@ -412,6 +423,17 @@ test("active sends preserve reply quota and only definite rejections trigger one
     await expect(send("both fail")).rejects.toThrow("101")
     expect(requests).toHaveLength(17)
     expect(requests.at(-1).msg_id).toBe("next")
+    expect(f.logs.filter((line) => line.includes("改用被动回复"))).toHaveLength(5)
+    expect(f.logs).toContain("error QQ 消息发送失败，HTTP 403")
+    expect(f.logs).toContain("error QQ 消息发送失败，HTTP 502")
+    expect(f.logs.join(" ")).not.toMatch(/no anchor|both fail|missing|group:g|secret/)
+    const stop = new AbortController()
+    stop.abort()
+    const count = f.logs.length
+    await expect(
+      delivery.send({ bot: "qbot", channel: "group:g", text: "cancelled" }, stop.signal),
+    ).rejects.toThrow()
+    expect(f.logs).toHaveLength(count)
   } finally {
     await f.close()
     server.stop(true)
@@ -551,6 +573,12 @@ test("real gateway handshake, active first and passive reply sequence, media, me
     await waitUntil(() => frames.some((f) => f.op === 1))
     await f.close()
     await waitUntil(() => disconnected)
+    expect(f.logs).toContain("info QQ WebSocket 已连接")
+    expect(f.logs).toContain("debug QQ 消息发送完成，共 2 段")
+    expect(f.logs.filter((line) => line.includes("已通过过滤和去重"))).toHaveLength(4)
+    expect(f.logs.join(" ")).not.toMatch(
+      /12345|test-only|gateway-token|answer|hello|AQID|blocked|My Bot|正在重连/,
+    )
   } finally {
     if (!f.ctx.signal.aborted) await f.close()
     server.stop(true)
@@ -601,6 +629,10 @@ test("Webhook validation, signature enforcement, deduplication and release of th
     expect(await (await send(packet, true)).json()).toEqual({ op: 12, d: 0 })
     await send(packet, true)
     expect(f.received.map((m) => m.text)).toEqual(["测试"])
+    expect(f.logs).toContain("info QQ Webhook 回调监听中")
+    expect(f.logs).toContain("debug QQ Webhook 签名校验失败")
+    expect(f.logs.filter((line) => line.includes("已通过过滤和去重"))).toHaveLength(1)
+    expect(f.logs.join(" ")).not.toMatch(/id-1|friend|测试|ping|test-only/)
   } finally {
     await f.close()
   }

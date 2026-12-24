@@ -14,7 +14,10 @@ export async function adapter(ctx: Context, urls = endpoints(ctx.values.sandbox 
   const { bot, appId, clientSecret } = ctx.config
   const { platform, markdown, onlyAt, guilds, inlineMedia } = ctx.values
   if (!bot || !/^[a-z][a-z0-9_-]{0,63}$/.test(bot)) throw Error("无效的 Bot ID")
-  if (!appId && !clientSecret) return
+  if (!appId && !clientSecret) {
+    ctx.log?.info("QQ 机器人等待扫码登录或配置凭据")
+    return
+  }
   if (!appId || !/^\d{1,32}$/.test(appId) || !clientSecret || !/^[!-~]{1,256}$/.test(clientSecret))
     throw Error("请同时填写有效的 AppID 和 AppSecret，或全部留空后扫码")
   const groupOptions = { appId, onlyAt: !!onlyAt }
@@ -120,11 +123,14 @@ export async function adapter(ctx: Context, urls = endpoints(ctx.values.sandbox 
       )
       if (!event) return
       await delivery.receive(channel, m.messageId, m.timestamp, m.msgIdx, () => {
+        ctx.log?.debug("QQ 入站消息已通过过滤和去重")
         remember(channel, m)
         return receive(event)
       })
     } catch {
-      if (!ctx.signal.aborted) console.warn("QQ 入站消息处理失败", bot)
+      if (ctx.signal.aborted) return
+      if (ctx.log) ctx.log.error("QQ 入站消息处理失败")
+      else console.warn("QQ 入站消息处理失败")
     }
   }
   async function onInteraction(event: InteractionEvent, eventId: string) {
@@ -186,6 +192,8 @@ export async function adapter(ctx: Context, urls = endpoints(ctx.values.sandbox 
     )
     return { ok: true }
   })
+  const transport = ctx.values.transport === "Webhook" ? "Webhook" : "WebSocket"
+  ctx.log?.debug(`正在启动 QQ ${transport} 接入`)
   await connect(ctx, api, {
     onMessage,
     onInteraction,
@@ -201,22 +209,27 @@ export async function adapter(ctx: Context, urls = endpoints(ctx.values.sandbox 
       }
       if (user?.username) name = user.username
       online = true
-      detail = ctx.values.transport === "Webhook" ? "回调监听中" : "已连接"
+      detail = transport === "Webhook" ? "回调监听中" : "已连接"
+      ctx.log?.info(`QQ ${transport} ${detail}`)
     },
     onResumed() {
       online = true
       detail = "已恢复连接"
+      ctx.log?.info("QQ 网关会话已恢复")
     },
     onError() {
       if (!online) detail = "连接失败，正在重试，请检查凭据和网络"
+      if (!ctx.signal.aborted) ctx.log?.warn(online ? `QQ ${transport} 事件处理异常` : detail)
     },
     disconnect(code, retry) {
       online = false
       detail = "连接断开 " + code + (retry ? "，正在重连" : "")
+      if (!ctx.signal.aborted) ctx.log?.warn("QQ 网关" + detail)
     },
     fatal() {
       online = false
       detail = "连接已终止，请检查权限后重载"
+      if (!ctx.signal.aborted) ctx.log?.error(`QQ ${transport} ${detail}`)
     },
   })
   ctx.set("bound:" + bot, appId)

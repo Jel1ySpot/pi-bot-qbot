@@ -60,6 +60,10 @@ const guilds = await ctx.request("qbot.api", {
 
 也可使用 `client.call("pi-bot-qbot", "api", { method, path, query, body })`。仅允许平台相对路径，域名和凭据由适配器管理。
 
+## 运行日志
+
+Pi Bot 0.11.0 及以上可在「运行日志」选择来源 `pi-bot-qbot`。默认记录扫码登录进度、WebSocket 或 Webhook 就绪、会话恢复、断连及消息处理失败。发送失败时可看到 HTTP 状态和是否已有部分发送成功。将最低记录等级设为 `debug` 可查看入站去重、主动发送转为被动回复、发送段数和 Webhook 请求校验结果。日志省略二维码、凭据、账号、会话标识、消息内容和平台原始响应。
+
 ## 开发与安装
 
 在 WSL 中使用 Bun。开发时在 Pi Bot 插件页创建名为 `pi-bot-qbot` 的调试插件，把 `PI_BOT_URL` 和 `PI_BOT_TOKEN` 写入本仓库的 `.env.local`，然后运行 `bun run dev`。开发令牌只用于热同步插件，不是 AppSecret。

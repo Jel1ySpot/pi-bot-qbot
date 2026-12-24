@@ -111,6 +111,11 @@ try {
   assert.equal(unsigned.status, 401)
   const oversized = await fetch(url, { method: "POST", body: "x".repeat(2 * 1024 * 1024 + 1) })
   assert.equal(oversized.status, 413)
+  const { entries } = await client.call("webui", "logs", { limit: 100 })
+  const logs = entries.filter((entry: { source: string }) => entry.source === id)
+  assert.ok(logs.some((entry: { message: string }) => entry.message.includes("等待扫码登录")))
+  assert.ok(logs.some((entry: { message: string }) => entry.message.includes("Webhook 回调监听中")))
+  assert.doesNotMatch(JSON.stringify(logs), /test-credential|12345|member|qq-cdn/)
   await client.plugins.disable(id)
   console.log("NanoJS bundle startup, enable, settings, Webhook and reload OK")
 } finally {

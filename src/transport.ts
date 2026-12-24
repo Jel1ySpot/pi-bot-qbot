@@ -10,7 +10,7 @@ import {
 import type { Context } from "../pi-bot/sdk"
 import type { Api } from "./api"
 
-function callbackServer(): WebhookServerAdapter {
+function callbackServer(ctx: Context): WebhookServerAdapter {
   let server: Server | undefined
   return {
     async listen(port, path, handle) {
@@ -25,12 +25,14 @@ function callbackServer(): WebhookServerAdapter {
           for await (const chunk of req) {
             size += chunk.length
             if (size > 2 * 1024 * 1024) {
+              ctx.log?.debug("已拒绝超过大小限制的 QQ Webhook 请求")
               res.writeHead(413).end()
               return
             }
             chunks.push(chunk)
           }
           const response = await handle({ body: Buffer.concat(chunks), headers: req.headers })
+          if (response.status === 401) ctx.log?.debug("QQ Webhook 签名校验失败")
           res
             .writeHead(response.status, {
               "Content-Type": "application/json",
@@ -38,6 +40,7 @@ function callbackServer(): WebhookServerAdapter {
             })
             .end(response.body)
         } catch {
+          if (!ctx.signal.aborted) ctx.log?.warn("QQ Webhook 请求处理异常")
           res.writeHead(400).end()
         }
       })
@@ -84,7 +87,7 @@ export async function connect(ctx: Context, api: Api, hooks: Hooks) {
         appSecret: clientSecret,
         port,
         path: "/qbot",
-        server: callbackServer(),
+        server: callbackServer(ctx),
         abortSignal,
       },
       {

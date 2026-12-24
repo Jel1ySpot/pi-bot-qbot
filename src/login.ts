@@ -32,9 +32,11 @@ export function registerLogin(ctx: Context, start = startQrConnect) {
       },
     }
     session = s
+    ctx.log?.info("已启动 QQ 扫码登录")
     const current = () => s === session && !ctx.signal.aborted && !ctl.signal.aborted
     const fail = (error: string) => {
       if (!current()) return
+      ctx.log?.warn("QQ 扫码登录失败，" + error)
       s.state = { phase: "failed", error }
       s.stop()
     }
@@ -54,6 +56,7 @@ export function registerLogin(ctx: Context, start = startQrConnect) {
           onQrExpired() {
             if (current()) {
               s.generation++
+              ctx.log?.debug("QQ 登录二维码已过期，等待刷新")
               s.state = { phase: "loading" }
             }
           },
@@ -71,6 +74,7 @@ export function registerLogin(ctx: Context, start = startQrConnect) {
             const bound = ctx.get<string>("bound:" + ctx.config.bot) || ctx.config.appId
             if (bound && bound !== appId) return fail("该 Bot ID 已绑定其他账号，请先更换 Bot ID")
             s.generation++
+            ctx.log?.info("QQ 扫码授权通过，正在保存配置")
             s.state = { phase: "saving" }
             clearTimeout(timer)
             // Updating our settings replaces this scope. Never return a credential to the browser.
@@ -88,8 +92,14 @@ export function registerLogin(ctx: Context, start = startQrConnect) {
   })
   ctx.action("login-status", () => view())
   ctx.action("cancel-login", (body) => {
-    if (session && session.id === (body as { id?: string })?.id && session.state.phase !== "saving")
+    if (
+      session &&
+      session.id === (body as { id?: string })?.id &&
+      session.state.phase !== "saving"
+    ) {
+      ctx.log?.debug("已关闭 QQ 扫码会话")
       close()
+    }
     return { ok: true }
   })
 }

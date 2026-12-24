@@ -15,7 +15,7 @@ export function endpoints(sandbox: boolean): Endpoint {
 }
 const agent = "pi-bot-qbot/0.2.1"
 
-class ApiError extends Error {
+export class ApiError extends Error {
   constructor(
     readonly status: number,
     code?: number,
