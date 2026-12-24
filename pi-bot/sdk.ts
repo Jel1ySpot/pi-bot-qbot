@@ -3,6 +3,7 @@ import type {
   MediaSegment,
   Member,
   Face,
+  Sticker,
   CustomSegment,
   SegmentForm,
   ExpandedMessage,
@@ -85,6 +86,7 @@ export type BotStatus = {
   contacts: boolean
   segments?: Segment["type"][]
   faces?: Face[]
+  stickers?: Sticker[]
   members?: boolean
   standalone?: Segment["type"][]
   forms?: SegmentForm[]

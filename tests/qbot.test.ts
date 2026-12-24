@@ -166,6 +166,44 @@ test("keep a group mention only when stripping it would leave no message", () =>
   expect(group("<@self>", { author: { member_openid: "self" } })).toBeUndefined()
 })
 
+test("QQ type 6 stickers round trip alongside ordinary faces", () => {
+  const ext = Buffer.from(JSON.stringify({ text: "[挥手]" })).toString("base64")
+  const tag = '<faceType=6,faceId="pack-42",ext="' + ext + '">'
+  const content = "hi<emoji:14>" + tag + '<faceType=6,faceId="14",ext="bad">!'
+  const event = dispatchEvent(
+    "GROUP_AT_MESSAGE_CREATE",
+    {
+      id: "sticker",
+      group_openid: "g",
+      author: { member_openid: "u" },
+      content,
+    },
+    "test",
+  )
+  if (event.action !== "message") throw Error()
+  const msg = incoming(event.msg, true)!
+  expect(msg.segments).toEqual([
+    h.text("hi"),
+    h.face("14"),
+    h.sticker("pack-42", "挥手"),
+    h.sticker("14"),
+    h.text("!"),
+  ])
+  expect(msg.text).toBe("hi[表情 14][贴纸 挥手][贴纸 14]!")
+  expect(incoming({ ...event.msg, content: tag.replace("pack-42", "") }, true)?.text).toBe(
+    "[贴纸 挥手]",
+  )
+  const send = (parts: Parameters<typeof h.message>[0]) =>
+    fragments({ bot: "qbot", channel: msg.channel, ...h.message(parts) }, peer(msg.channel))
+  expect(send(msg.segments!)).toEqual([{ content: content.replace('"bad"', '""') }])
+  const long = "字".repeat(1899)
+  expect(send([h.text(long), h.sticker("pack-42", "挥手")])).toEqual([
+    { content: long },
+    { content: tag },
+  ])
+  expect(() => send([h.sticker('a">')])).toThrow("贴纸")
+})
+
 test("direct, guild and group segments, names and safe attachments", async () => {
   const event = dispatchEvent(
     "GROUP_AT_MESSAGE_CREATE",
@@ -410,6 +448,7 @@ test("real gateway handshake, active first and passive reply sequence, media, me
     await waitUntil(() => bodies.length === 5)
     expect(frames[0].d.token).toBe("QQBot gateway-token")
     expect(f.options.status?.().online).toBeTrue()
+    expect(f.options.status?.().segments).toContain("sticker")
     await waitUntil(() => f.received.length >= 4)
     expect(f.received.map((m) => m.id)).toEqual(["m1", "m4", "pure", "app"])
     expect(f.received[2]?.segments).toEqual([h.at("self", "机器人")])

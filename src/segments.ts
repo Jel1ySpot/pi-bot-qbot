@@ -120,13 +120,24 @@ export async function readMedia(part: MediaSegment, signal: AbortSignal) {
   )
 }
 
+const stickerId = /^[\w.-]{1,128}$/
+function stickerName(ext?: string) {
+  if (!ext || ext.length > 65536) return
+  try {
+    const { text } = JSON.parse(Buffer.from(ext, "base64").toString("utf8"))
+    if (typeof text !== "string" || /[\x00-\x1f\x7f]/.test(text)) return
+    const name = text.replace(/^\[(.*)\]$/, "$1").trim()
+    if (name && name.length <= 255) return name
+  } catch {}
+}
+
 function parseText(m: InboundMessage, own?: string) {
   const parts: Segment[] = []
   const text = (m.content ?? "").trim()
   const mentions = m.mentions ?? []
   let start = 0
   for (const match of text.matchAll(
-    /<@!?([a-zA-Z0-9_-]{1,128})>|<(?:emoji|face):(\d{1,10})>|@everyone\b/g,
+    /<@!?([a-zA-Z0-9_-]{1,128})>|<(?:emoji|face):(\d{1,10})>|<faceType=6,faceId="([^"]*)"(?:,ext="([^"]*)")?>|@everyone\b/g,
   )) {
     const before = text.slice(start, match.index)
     if (before) parts.push(h.text(before))
@@ -140,7 +151,14 @@ function parseText(m: InboundMessage, own?: string) {
       }
       parts.push(h.at(id, who?.nickname || who?.username))
     } else if (match[2]) parts.push(h.face(match[2]))
-    else parts.push(h.at("all"))
+    else if (match[3] !== undefined) {
+      const name = stickerName(match[4])
+      parts.push(
+        stickerId.test(match[3])
+          ? h.sticker(match[3], name)
+          : h.text(name ? "[贴纸 " + name + "]" : "[贴纸]"),
+      )
+    } else parts.push(h.at("all"))
   }
   if (start < text.length) parts.push(h.text(text.slice(start)))
   return parts
@@ -204,6 +222,7 @@ export type Fragment = TextPart | MediaSegment
 export function fragments(message: Outgoing, target: Peer) {
   const parts = message.segments ? h.message(message.segments).segments : [h.text(message.text)]
   const out: Fragment[] = []
+  const limit = 1900
   let text = ""
   function flush() {
     if (!text.trim()) {
@@ -211,8 +230,8 @@ export function fragments(message: Outgoing, target: Peer) {
       return
     }
     const chars = Array.from(text)
-    for (let i = 0; i < chars.length; i += 1900)
-      out.push({ content: chars.slice(i, i + 1900).join("") })
+    for (let i = 0; i < chars.length; i += limit)
+      out.push({ content: chars.slice(i, i + limit).join("") })
     text = ""
   }
   const guild = target.scope === "channel" || target.scope === "dm"
@@ -224,6 +243,15 @@ export function fragments(message: Outgoing, target: Peer) {
     } else if (part.type === "face") {
       if (!/^\d{1,10}$/.test(part.id)) throw Error("QQ 表情需要数字编号")
       text += "<emoji:" + part.id + ">"
+    } else if (part.type === "sticker") {
+      if (!stickerId.test(part.id)) throw Error("无效的 QQ 贴纸 ID")
+      const ext = part.name
+        ? Buffer.from(JSON.stringify({ text: "[" + part.name + "]" })).toString("base64")
+        : ""
+      const tag = '<faceType=6,faceId="' + part.id + '",ext="' + ext + '">'
+      // Keep the tag intact when splitting long text into QQ messages.
+      if ((Array.from(text).length % limit) + tag.length > limit) flush()
+      text += tag
     } else if (isMedia(part)) {
       if (!part.src) throw Error("QQ 发送附件需要 HTTPS 地址或内嵌数据")
       if (guild && (part.type !== "image" || !part.src.startsWith("https:")))

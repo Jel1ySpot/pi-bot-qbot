@@ -72,7 +72,7 @@ export async function adapter(ctx: Context, urls = endpoints(ctx.values.sandbox 
         online,
         name,
         detail,
-        segments: ["text", "at", "face", "image", "audio", "video", "file", "custom"],
+        segments: ["text", "at", "face", "sticker", "image", "audio", "video", "file", "custom"],
         forms: [
           {
             kind: "qbot:markdown",

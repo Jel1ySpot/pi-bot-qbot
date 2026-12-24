@@ -58,38 +58,49 @@ try {
   assert.equal(response.status, 200)
   assert.equal(((await response.json()) as { plain_token: string }).plain_token, "ping")
   // QQ can send an @ event without any text or mention metadata.
-  const timestamp = String(Math.floor(Date.now() / 1000))
-  const body = JSON.stringify({
-    op: 0,
-    t: "GROUP_AT_MESSAGE_CREATE",
-    d: {
-      id: "mention-only",
-      group_openid: "room",
-      author: { member_openid: "member" },
-      content: "",
-      timestamp: new Date().toISOString(),
-    },
-  })
-  const ack = await fetch(url, {
-    method: "POST",
-    body,
-    headers: {
-      "X-Signature-Timestamp": timestamp,
-      "X-Signature-Ed25519": ed25519Sign("test-credential", Buffer.from(timestamp + body)),
-    },
-  })
-  assert.equal(ack.status, 200)
-  const address = { bot: "qbot", channel: "group:room" }
-  for (let i = 0; i < 100; i++) {
-    const rows = await client.call("bot-inbox", "messages", address)
-    if (rows.length) {
-      assert.equal(rows[0].id, "mention-only")
-      assert.equal(rows[0].text, "@机器人")
-      assert.deepEqual(rows[0].segments, [{ type: "at", id: "12345", name: "机器人" }])
-      break
+  const ext = Buffer.from(JSON.stringify({ text: "[挥手]" })).toString("base64")
+  for (const [room, content, summary, segment] of [
+    ["mention-only", "", "@机器人", { type: "at", id: "12345", name: "机器人" }],
+    [
+      "sticker",
+      '<faceType=6,faceId="42",ext="' + ext + '">',
+      "[贴纸 挥手]",
+      { type: "sticker", id: "42", name: "挥手" },
+    ],
+  ] as const) {
+    const timestamp = String(Math.floor(Date.now() / 1000))
+    const body = JSON.stringify({
+      op: 0,
+      t: "GROUP_AT_MESSAGE_CREATE",
+      d: {
+        id: room,
+        group_openid: room,
+        author: { member_openid: "member" },
+        content,
+        timestamp: new Date().toISOString(),
+      },
+    })
+    const ack = await fetch(url, {
+      method: "POST",
+      body,
+      headers: {
+        "X-Signature-Timestamp": timestamp,
+        "X-Signature-Ed25519": ed25519Sign("test-credential", Buffer.from(timestamp + body)),
+      },
+    })
+    assert.equal(ack.status, 200)
+    const address = { bot: "qbot", channel: "group:" + room }
+    for (let i = 0; i < 100; i++) {
+      const rows = await client.call("bot-inbox", "messages", address)
+      if (rows.length) {
+        assert.equal(rows[0].id, room)
+        assert.equal(rows[0].text, summary)
+        assert.deepEqual(rows[0].segments, [segment])
+        break
+      }
+      if (i === 99) throw Error(room + " missing from inbox")
+      await Bun.sleep(10)
     }
-    if (i === 99) throw Error("Pure mention missing from inbox")
-    await Bun.sleep(10)
   }
   const unsigned = await fetch(url, { method: "POST", body: '{"op":0}' })
   assert.equal(unsigned.status, 401)
