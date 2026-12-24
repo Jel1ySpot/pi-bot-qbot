@@ -2,7 +2,7 @@
 
 [Pi Bot](https://github.com/Jel1ySpot/pi-bot) 的腾讯 QQ 官方机器人适配器。使用 [腾讯官方网关 SDK](https://www.npmjs.com/package/@tencent-connect/qqbot-nodejs) 和 [扫码连接器](https://www.npmjs.com/package/@tencent-connect/qqbot-connector)，参考 [tencent-connect/openclaw-qqbot](https://github.com/tencent-connect/openclaw-qqbot) 的接入方式。运行时只需要内置 NanoJS 的 Pi Bot，Bun 用于开发和构建。
 
-使用 0.2.0 版前请先将 Pi Bot 升级到 0.8.0 或更高版本，以支持贴纸图片。
+从 0.2.1 版起，插件使用 CommonJS 入口，请先将 Pi Bot 升级到 0.9.0 或更高版本。
 
 ## 连接机器人
 
@@ -74,4 +74,4 @@ bun tests/nano.ts
 
 最后两项使用相邻的 `../pi-bot` 或 `PI_BOT_ROOT` 指定的宿主。`host.ts` 测试模拟扫码和配置热重载。`nano.ts` 需要先在宿主仓库运行 `npm run build`，它在临时数据目录中启动独立宿主，上传 `dist/` 并验证空凭据启用、Webhook 和重载。
 
-`dist/` 中有一个 ESM 文件、资源目录和带 SHA-256 的清单。发布后可从 GitHub Raw 安装 `dist/manifest.json`。请一起发布资源目录。
+`dist/` 中有单文件 CommonJS 入口 `plugin.cjs`、资源目录和带 SHA-256 的清单。发布后可从 GitHub Raw 安装 `dist/manifest.json`。请一起发布资源目录。
